@@ -28,14 +28,14 @@ button{cursor:pointer}
 .nolat .lat{display:none}
 .hidefr .fr{filter:blur(6px);transition:filter .2s}.hidefr .fr:hover,.hidefr .fr:focus{filter:none}
 header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
-header svg.zl{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
-.hin{position:relative;max-width:1240px;margin:auto;padding:22px max(16px,4vw) 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
+header svg.zl{position:absolute;inset:0;width:100%;height:100%;opacity:.1}
+.hin{position:relative;max-width:1240px;margin:auto;padding:20px max(16px,4vw) 0;display:flex;gap:16px;align-items:center;justify-content:space-between}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:600;letter-spacing:.01em}
 .sub{margin:6px 0 0;opacity:.9;max-width:52ch}
 .sub .ar{font-size:22px;line-height:1.4;color:#ffd780}
-.prog{min-width:220px;flex:0 1 300px}
-.prog b{font-size:28px}
-.bar{height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin-top:6px}
+.prog{flex:0 1 200px;font-size:14px;opacity:.9;text-align:end}
+.prog b{font-size:16px}
+.bar{height:6px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--sun);border-radius:6px;transition:width .4s}
 nav.tabs{position:relative;max-width:1240px;margin:16px auto 0;padding:0 max(16px,4vw);display:flex;gap:4px;overflow-x:auto}
 nav.tabs button{flex:none;border:0;background:transparent;color:#fff;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px;opacity:.85}
@@ -135,11 +135,8 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius
 <header>
 <svg class="zl" aria-hidden="true"><defs><pattern id="z" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="2"><path d="M40 8 49 31 72 40 49 49 40 72 31 49 8 40 31 31Z"/><rect x="23" y="23" width="34" height="34" transform="rotate(45 40 40)"/><rect x="23" y="23" width="34" height="34"/><circle cx="0" cy="0" r="10"/><circle cx="80" cy="0" r="10"/><circle cx="0" cy="80" r="10"/><circle cx="80" cy="80" r="10"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
 <div class="hin">
-<div>
-<h1>Darija pas à pas</h1>
-<p class="sub"><span class="ar" lang="ar">نْتْعَلَّمْ الدَّارِجَة بْالشّْوِيَّة</span><br>Le darija marocain à l'écrit : grammaire, conjugaison et phrases, leçon après leçon.</p>
-</div>
-<div class="prog"><b id="pnum">0</b> / <span id="ptot">0</span> leçons terminées<div class="bar"><i id="pbar" style="width:0"></i></div></div>
+<h1>Darija</h1>
+<div class="prog"><span><b id="pnum">0</b> / <span id="ptot">0</span> leçons</span><div class="bar"><i id="pbar" style="width:0"></i></div></div>
 </div>
 <nav class="tabs" role="tablist">
 <button role="tab" data-tab="cours" aria-selected="true">Cours</button>
