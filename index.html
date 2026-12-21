@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Darija pas à pas</title>
-<meta name="claude:search" content="Application pour apprendre le darija marocain à l'écrit : cours structurés de grammaire en arabe avec harakat et transcription latine, tableaux de conjugaison, exercices pour construire des phrases, cartes de révision et un prof qui traduit et corrige. Interface bleu majorelle avec motif de zellige, comme un manuel de langue interactif.">
+<meta name="claude:search" content="Application pour apprendre le darija marocain à l'écrit : cours structurés de grammaire en arabe avec harakat et transcription latine, tableaux de conjugaison, exercices pour construire des phrases, cartes de révision, un prof qui traduit et corrige, et un suivi du temps passé chaque jour avec objectif et jours d'affilée. Interface bleu majorelle avec motif de zellige, comme un manuel de langue interactif.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2442c4">
 <link rel="apple-touch-icon" href="icone-192.png">
@@ -35,6 +35,24 @@ h1{font-size:28px;line-height:1.05;margin:0;font-weight:600;letter-spacing:.01em
 .sub .ar{font-size:22px;line-height:1.4;color:#ffd780}
 .prog{flex:0 1 200px;font-size:14px;opacity:.9;text-align:end}
 .prog b{font-size:16px}
+.fl{width:16px;height:16px;vertical-align:-2px;margin-inline-end:4px;color:var(--sun)}
+button.prog{border:0;background:transparent;color:#fff;padding:4px 0;min-height:44px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+.kpis>div{background:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpis b{font-size:32px;line-height:1.1}
+.bar2{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0}
+.bar2 i{display:block;height:100%;width:0;background:var(--blue);border-radius:6px;transition:width .4s}
+.bar2 i.full{background:var(--ok)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:190px;align-items:end;position:relative;padding-top:20px}
+.week .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--sun);pointer-events:none}
+.week .goal span{position:absolute;right:0;top:-20px;font-size:13px;color:var(--mute)}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.day i{width:100%;max-width:44px;background:var(--blue2);border-radius:8px 8px 3px 3px;min-height:3px}
+.day i.ok{background:var(--blue)}
+.day.today i{outline:2px solid var(--sun);outline-offset:2px}
+.day small{font-size:13px;line-height:18px;color:var(--mute)}
+.day em{font-style:normal;font-size:13px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:9;max-width:calc(100% - 32px);text-align:center}
 .bar{height:6px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--sun);border-radius:6px;transition:width .4s}
 nav.tabs{position:relative;max-width:1240px;margin:16px auto 0;padding:0 max(16px,4vw);display:flex;gap:4px;overflow-x:auto}
@@ -136,7 +154,7 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius
 <svg class="zl" aria-hidden="true"><defs><pattern id="z" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="2"><path d="M40 8 49 31 72 40 49 49 40 72 31 49 8 40 31 31Z"/><rect x="23" y="23" width="34" height="34" transform="rotate(45 40 40)"/><rect x="23" y="23" width="34" height="34"/><circle cx="0" cy="0" r="10"/><circle cx="80" cy="0" r="10"/><circle cx="0" cy="80" r="10"/><circle cx="80" cy="80" r="10"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
 <div class="hin">
 <h1>Darija</h1>
-<div class="prog"><span><b id="pnum">0</b> / <span id="ptot">0</span> leçons</span><div class="bar"><i id="pbar" style="width:0"></i></div></div>
+<button class="prog" id="hToday" aria-label="Voir mon suivi"><span><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" fill="currentColor"/></svg><b id="hStreak">0</b> j · <b id="hMin">0</b> / <span id="hGoal">20</span> min</span><div class="bar"><i id="hBar" style="width:0"></i></div></button>
 </div>
 <nav class="tabs" role="tablist">
 <button role="tab" data-tab="cours" aria-selected="true">Cours</button>
@@ -144,6 +162,7 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius
 <button role="tab" data-tab="build" aria-selected="false">Construire</button>
 <button role="tab" data-tab="cards" aria-selected="false">Réviser</button>
 <button role="tab" data-tab="prof" aria-selected="false">Prof</button>
+<button role="tab" data-tab="suivi" aria-selected="false">Suivi</button>
 </nav>
 </header>
 <main>
@@ -188,6 +207,23 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius
 <label class="opts" style="justify-content:center;margin-top:10px"><span class="row"><input type="checkbox" id="optDir"> Sens français → darija</span></label>
 </div>
 </section>
+
+<section id="v-suivi" hidden>
+<div class="card2"><h2>Mon suivi</h2>
+<p class="note">Le temps compte quand l'appli est ouverte et que vous l'utilisez. Après 2 minutes sans toucher l'écran, le compteur se met en pause.</p>
+<div class="kpis">
+<div><span class="note">Aujourd'hui</span><b id="sToday">0 min</b><div class="bar2"><i id="sBar"></i></div><span class="note" id="sLeft"></span></div>
+<div><span class="note">Jours d'affilée</span><b id="sStreak">0</b><span class="note" id="sBest"></span></div>
+<div><span class="note">Cette semaine</span><b id="sWeek">0 min</b><span class="note" id="sAvg"></span></div>
+<div><span class="note">Leçons terminées</span><b><span id="pnum">0</span> / <span id="ptot">0</span></b><div class="bar2"><i id="pbar"></i></div></div>
+</div>
+<h3>Les 7 derniers jours</h3>
+<div class="week" id="sChart"></div>
+<h3>Objectif quotidien</h3>
+<div class="chips" id="goalChips"></div>
+</div>
+</section>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <section id="v-prof" hidden>
 <div class="card2"><h2>Votre prof de darija</h2>
@@ -370,7 +406,7 @@ const S=[
 
 // ---- état ----
 const KEY='darija-v1';
-let st={done:{},cards:{},mine:[],lat:true};
+let st={done:{},cards:{},mine:[],lat:true,time:{},goal:20};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st={...st,...s}}catch(e){}
 let ui={tab:'cours',les:0,verb:'kteb',bi:0,deck:'all'};
 const $=id=>document.getElementById(id);
@@ -378,7 +414,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let db=null,docRef=null,saveT=null;
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
- if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set({done:st.done,cards:st.cards,mine:st.mine,lat:st.lat}).catch(()=>{}),800)}
+ if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set({done:st.done,cards:st.cards,mine:st.mine,lat:st.lat,time:st.time,goal:st.goal}).catch(()=>{}),800)}
 }
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -611,6 +647,52 @@ function renderMine(){
  st.mine.forEach((x,i)=>{const d=el('div','exi');const l=el('div');const a=el('div','ar',x.ar);a.lang='ar';l.append(a,el('div','lat',x.lat));d.append(l);const r=el('button','x','Retirer');r.addEventListener('click',()=>{st.mine.splice(i,1);save();renderMine()});d.append(r,el('div','fr',x.fr));m.append(d)});
 }
 
+// ---- suivi du temps ----
+const dkey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const dayN=k=>{const d=new Date();d.setDate(d.getDate()-k);return d};
+const mins=k=>Math.floor((st.time[k]||0)/60);
+function streak(){
+ const g=st.goal*60;let n=0,i=(st.time[dkey(dayN(0))]||0)>=g?0:1;
+ for(;;i++){if((st.time[dkey(dayN(i))]||0)>=g)n++;else break}
+ return n;
+}
+function best(){
+ const ks=Object.keys(st.time).map(Number).sort();let b=0,c=0,prev=null;
+ for(const k of ks){const ok=st.time[k]>=st.goal*60;if(!ok){c=0;prev=k;continue}
+  const y=String(k),d=new Date(+y.slice(0,4),+y.slice(4,6)-1,+y.slice(6));d.setDate(d.getDate()-1);
+  c=(prev===dkey(d)&&c>0)?c+1:1;b=Math.max(b,c);prev=k}
+ return b;
+}
+const JR=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+function renderTime(){
+ const t=mins(today()),g=st.goal,pc=Math.min(100,t/g*100),sk=streak();
+ $('hMin').textContent=t;$('hGoal').textContent=g;$('hStreak').textContent=sk;$('hBar').style.width=pc+'%';
+ if($('v-suivi').hidden)return;
+ $('sToday').textContent=t+' min';$('sBar').style.width=pc+'%';$('sBar').classList.toggle('full',t>=g);
+ $('sLeft').textContent=t>=g?'Objectif atteint, bravo !':`Encore ${g-t} min pour l'objectif`;
+ $('sStreak').textContent=sk+(sk>1?' jours':' jour');
+ const b=best();$('sBest').textContent=b?`Record : ${b} jour${b>1?'s':''}`:'Atteignez l\'objectif pour commencer une série';
+ let w=0;for(let i=0;i<7;i++)w+=mins(dkey(dayN(i)));
+ $('sWeek').textContent=w+' min';$('sAvg').textContent=`soit ${Math.round(w/7)} min par jour en moyenne`;
+ const days=[...Array(7)].map((_,i)=>dayN(6-i)),vals=days.map(d=>mins(dkey(d))),top=Math.max(g*1.3,...vals);
+ $('sChart').innerHTML=`<div class="goal" style="bottom:calc(${g/top} * (100% - 84px) + 22px)"><span>objectif ${g} min</span></div>`+days.map((d,i)=>`<div class="day ${i===6?'today':''}"><em>${vals[i]||''}</em><i class="${vals[i]>=g?'ok':''}" style="height:calc(${vals[i]/top} * (100% - 64px))"></i><small>${i===6?'auj.':JR[d.getDay()]}</small></div>`).join('');
+ $('goalChips').innerHTML=[10,15,20,30,45].map(m=>`<button class="chip" data-goal="${m}" aria-pressed="${m===g}">${m} min</button>`).join('');
+}
+$('goalChips').addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(b){st.goal=+b.dataset.goal;save();renderTime()}});
+$('hToday').addEventListener('click',()=>tab('suivi'));
+let lastAct=Date.now(),tick=Date.now(),unsaved=0;
+for(const ev of ['pointerdown','keydown','scroll','touchstart'])addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true});
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000)}
+setInterval(()=>{
+ const now=Date.now(),dt=Math.min(10,(now-tick)/1000);tick=now;
+ if(document.visibilityState!=='visible'||now-lastAct>120000)return;
+ const k=today(),before=st.time[k]||0;st.time[k]=before+dt;unsaved+=dt;
+ if(before<st.goal*60&&st.time[k]>=st.goal*60)toast(`Objectif du jour atteint : ${st.goal} min ! ${streak()} jour${streak()>1?'s':''} d'affilée.`);
+ if(unsaved>=30){unsaved=0;save()}
+ renderTime();
+},5000);
+addEventListener('visibilitychange',()=>{tick=Date.now();if(document.visibilityState==='hidden'){unsaved=0;save()}});
+
 // ---- général ----
 function speak(t){
  if(tts&&tts.speak){tts.speak(t,{language:'ar'}).catch(()=>{});return}
@@ -623,13 +705,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 function tab(t){
  ui.tab=t;
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- ['cours','conj','build','cards','prof'].forEach(x=>$('v-'+x).hidden=x!==t);
+ ['cours','conj','build','cards','prof','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
  if(t==='cards')buildQueue();
+ if(t==='suivi')renderTime();
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)});
 $('optLat').addEventListener('change',e=>{st.lat=e.target.checked;document.body.classList.toggle('nolat',!st.lat);save()});
 $('optFr').addEventListener('change',e=>document.body.classList.toggle('hidefr',e.target.checked));
-function rerender(){prog();renderLesson();verbChips();renderConj();newDrill();newBuild();deckChips();if(ui.tab==='cards')buildQueue();renderMine();$('optLat').checked=st.lat!==false;document.body.classList.toggle('nolat',st.lat===false)}
+function rerender(){prog();renderTime();renderLesson();verbChips();renderConj();newDrill();newBuild();deckChips();if(ui.tab==='cards')buildQueue();renderMine();$('optLat').checked=st.lat!==false;document.body.classList.toggle('nolat',st.lat===false)}
 
 function start(d){
  if(d&&d.ui)ui={...ui,...d.ui};
@@ -649,7 +732,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
   const id=await u.id();if(!id)return;
   db=d;const ref=db.doc('data/users/'+id+'/progress');
   const snap=await ref.get();
-  if(snap.exists){const r=snap.data();st={...st,done:{...r.done,...st.done},cards:{...r.cards,...st.cards},mine:r.mine&&r.mine.length>=st.mine.length?[...r.mine]:st.mine,lat:r.lat!==false};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rerender();tab(ui.tab)}
+  if(snap.exists){const r=snap.data();st={...st,done:{...r.done,...st.done},cards:{...r.cards,...st.cards},mine:r.mine&&r.mine.length>=st.mine.length?[...r.mine]:st.mine,lat:r.lat!==false,goal:st.goal!==20?st.goal:(r.goal||20),time:(()=>{const m={...(r.time||{})};for(const k in st.time)m[k]=Math.max(m[k]||0,st.time[k]);return m})()};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rerender();tab(ui.tab)}
   docRef=ref;
  }catch(e){}
 })();
