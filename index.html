@@ -2,228 +2,61 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Darija pas à pas</title>
-<meta name="claude:search" content="Application pour apprendre le darija marocain à l'écrit : cours structurés de grammaire en arabe avec harakat et transcription latine, tableaux de conjugaison, exercices pour construire des phrases, cartes de révision, un prof qui traduit et corrige, et un suivi du temps passé chaque jour avec objectif et jours d'affilée. Interface bleu majorelle avec motif de zellige, comme un manuel de langue interactif.">
+<meta name="claude:search" content="Application ludique pour apprendre le darija marocain pas à pas : un parcours de 24 unités qui se débloquent, avec leçons écrites en arabe avec harakat, exercices variés (choix, paires, phrases à construire, mots manquants, conjugaison), étoiles, points d'expérience, niveaux, badges et suivi du temps. Bleu majorelle et zellige, dans l'esprit d'une appli de langue gamifiée.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2442c4">
 <link rel="apple-touch-icon" href="icone-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Darija">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
-<style>
-:root{color-scheme:light dark;
---bg:light-dark(#fbf8f2,#0d1430);--card:light-dark(#ffffff,#162048);--ink:light-dark(#141a33,#eef0fa);--mute:light-dark(#5a6078,#a8afcc);
---line:light-dark(#e6e0d4,#2a3566);--blue:#2442c4;--blue2:light-dark(#e8ecfb,#1f2b62);--sun:#e9a21a;--terra:light-dark(#b8441f,#f08a63);--ok:light-dark(#1d7a4a,#5fd39a);--bad:light-dark(#b8261f,#ff7d73)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;font-size:26px;line-height:1.9}
-.lat{color:var(--mute);font-size:14px;font-style:italic}
-.nolat .lat{display:none}
-.hidefr .fr{filter:blur(6px);transition:filter .2s}.hidefr .fr:hover,.hidefr .fr:focus{filter:none}
-header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
-header svg.zl{position:absolute;inset:0;width:100%;height:100%;opacity:.1}
-.hin{position:relative;max-width:1240px;margin:auto;padding:20px max(16px,4vw) 0;display:flex;gap:16px;align-items:center;justify-content:space-between}
-h1{font-size:28px;line-height:1.05;margin:0;font-weight:600;letter-spacing:.01em}
-.sub{margin:6px 0 0;opacity:.9;max-width:52ch}
-.sub .ar{font-size:22px;line-height:1.4;color:#ffd780}
-.prog{flex:0 1 200px;font-size:14px;opacity:.9;text-align:end}
-.prog b{font-size:16px}
-.fl{width:16px;height:16px;vertical-align:-2px;margin-inline-end:4px;color:var(--sun)}
-button.prog{border:0;background:transparent;color:#fff;padding:4px 0;min-height:44px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
-.kpis>div{background:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
-.kpis b{font-size:32px;line-height:1.1}
-.bar2{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0}
-.bar2 i{display:block;height:100%;width:0;background:var(--blue);border-radius:6px;transition:width .4s}
-.bar2 i.full{background:var(--ok)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:190px;align-items:end;position:relative;padding-top:20px}
-.week .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--sun);pointer-events:none}
-.week .goal span{position:absolute;right:0;top:-20px;font-size:13px;color:var(--mute)}
-.day{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.day i{width:100%;max-width:44px;background:var(--blue2);border-radius:8px 8px 3px 3px;min-height:3px}
-.day i.ok{background:var(--blue)}
-.day.today i{outline:2px solid var(--sun);outline-offset:2px}
-.day small{font-size:13px;line-height:18px;color:var(--mute)}
-.day em{font-style:normal;font-size:13px;font-weight:600}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:9;max-width:calc(100% - 32px);text-align:center}
-.bar{height:6px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--sun);border-radius:6px;transition:width .4s}
-nav.tabs{position:relative;max-width:1240px;margin:16px auto 0;padding:0 max(16px,4vw);display:flex;gap:4px;overflow-x:auto}
-nav.tabs button{flex:none;border:0;background:transparent;color:#fff;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px;opacity:.85}
-nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
-main{max-width:1240px;margin:auto;padding:24px max(16px,4vw) 64px}
-.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:18px;color:var(--mute);font-size:15px}
-.opts label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
-.opts input{width:20px;height:20px;accent-color:var(--blue)}
-.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.lessons{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
-@media(max-width:820px){.lessons{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.lessons button{flex:none;max-width:220px}}
-.lessons button{display:flex;gap:10px;align-items:center;text-align:start;border:1px solid transparent;background:transparent;padding:10px 12px;border-radius:12px;min-height:44px}
-.lessons button:hover{background:var(--blue2)}
-.lessons button[aria-current=true]{background:var(--card);border-color:var(--line);font-weight:600}
-.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--blue2);color:var(--blue)}
-:root[data-theme=dark] .num{color:#c9d3ff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .num{color:#c9d3ff}}
-.num.done{background:var(--ok);color:#fff}
-article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,36px)}
-article h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px}
-article h3{font-size:19px;margin:28px 0 10px}
-.intro{font-size:17px;max-width:68ch}
-.tip{background:var(--blue2);border-radius:14px;padding:14px 18px;margin:16px 0;max-width:72ch}
-.tip strong{color:var(--blue)}
-:root[data-theme=dark] .tip strong{color:#c9d3ff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tip strong{color:#c9d3ff}}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%}
-th{text-align:start;font-size:14px;color:var(--mute);font-weight:600;padding:6px 10px;border-bottom:2px solid var(--line)}
-td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.c-ar{text-align:right}
-td .ar{font-size:24px;line-height:1.6}
-.ex{display:grid;gap:10px}
-.exi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;align-items:center}
-.exi .fr{grid-column:1}
-.say{border:0;background:var(--blue2);color:var(--blue);width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
-:root[data-theme=dark] .say{color:#c9d3ff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .say{color:#c9d3ff}}
-.say[hidden]{display:none}
-.say svg{width:20px;height:20px}
-.cell{display:flex;gap:8px;align-items:center;justify-content:flex-end}
-.quiz{margin-top:30px;border-top:2px dashed var(--line);padding-top:20px}
-.q{margin:14px 0}
-.q p{margin:0 0 8px;font-weight:600}
-.ch{display:flex;flex-wrap:wrap;gap:8px}
-.ch button,.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:4px 16px;min-height:48px}
-.ch button .ar{font-size:22px;line-height:1.5}
-.ch button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
-.ch button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-.btn{border:0;background:var(--blue);color:#fff;font-weight:600;padding:10px 20px;border-radius:12px;min-height:44px}
-.btn.alt{background:var(--blue2);color:var(--ink)}
-.btn:disabled{opacity:.5;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.nextl{margin-top:24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.chip{font-size:15px;display:flex;gap:8px;align-items:center;min-height:44px}
-.chip .ar{font-size:20px;line-height:1.3}
-.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
-.chip[aria-pressed=true] .lat{color:#dfe5ff}
-.conj td:first-child{white-space:nowrap}
-.neg-on .ar{color:var(--terra)}
-.card2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px);margin-bottom:22px}
-.card2 h2{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.1}
-.big{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:8px 0 16px}
-.slot{min-height:84px;border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;direction:rtl;align-items:center}
-.pool{display:flex;flex-wrap:wrap;gap:8px;direction:rtl;margin:14px 0}
-.tile{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:2px 14px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.tile .ar{font-size:24px;line-height:1.5}
-.tile .lat{font-size:12px;direction:ltr}
-.tile.used{visibility:hidden}
-.fb{margin-top:12px;font-weight:600;min-height:1.5em}
-.fb.ok{color:var(--ok)}.fb.ko{color:var(--bad)}
-.flash{min-height:260px;border-radius:20px;background:var(--blue);color:#fff;display:grid;place-items:center;text-align:center;padding:24px;position:relative;overflow:hidden}
-.flash .ar{font-size:clamp(34px,6vw,52px);line-height:1.7}
-.flash .lat{color:#dfe5ff;font-size:16px}
-.flash .back{font-size:22px;font-weight:600;margin-top:10px}
-.stat{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0;color:var(--mute)}
-.stat b{color:var(--ink);font-size:22px}
-textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);font-size:17px;resize:vertical}
-.res{margin-top:18px}
-.res .ar{font-size:30px}
-.words{display:flex;flex-wrap:wrap;gap:8px;direction:rtl;margin:10px 0}
-.word{border:1px solid var(--line);border-radius:12px;padding:4px 12px;text-align:center;background:var(--bg)}
-.word .ar{font-size:22px;line-height:1.5}
-.word .fr{font-size:13px;direction:ltr;color:var(--mute)}
-.note{font-size:14px;color:var(--mute)}
-.mine{display:grid;gap:8px;margin-top:10px}
-.mine .exi{background:var(--bg)}
-.x{border:0;background:transparent;color:var(--mute);min-width:44px;min-height:44px}
-.plain{white-space:pre-wrap}
-[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-<svg class="zl" aria-hidden="true"><defs><pattern id="z" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="2"><path d="M40 8 49 31 72 40 49 49 40 72 31 49 8 40 31 31Z"/><rect x="23" y="23" width="34" height="34" transform="rotate(45 40 40)"/><rect x="23" y="23" width="34" height="34"/><circle cx="0" cy="0" r="10"/><circle cx="80" cy="0" r="10"/><circle cx="0" cy="80" r="10"/><circle cx="80" cy="80" r="10"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
+<svg class="zl" aria-hidden="true"><defs><pattern id="z" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="2"><path d="M40 8 49 31 72 40 49 49 40 72 31 49 8 40 31 31Z"/><rect x="23" y="23" width="34" height="34" transform="rotate(45 40 40)"/><rect x="23" y="23" width="34" height="34"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
 <div class="hin">
 <h1>Darija</h1>
-<button class="prog" id="hToday" aria-label="Voir mon suivi"><span><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" fill="currentColor"/></svg><b id="hStreak">0</b> j · <b id="hMin">0</b> / <span id="hGoal">20</span> min</span><div class="bar"><i id="hBar" style="width:0"></i></div></button>
+<div class="hstats">
+<button class="hs" id="hStreakB" aria-label="Jours d'affilée"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" fill="currentColor"/></svg><span id="hStreak">0</span></button>
+<button class="hs" id="hXpB" aria-label="Points d'expérience"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#e9a21a"/></svg><span id="hXp">0</span><small>XP</small></button>
+<button class="hs" id="hMinB" aria-label="Objectif du jour"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle id="hRing" cx="18" cy="18" r="15" fill="none" stroke="#e9a21a" stroke-width="5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/></svg><span id="hMin">0</span><small>min</small></button>
+</div>
 </div>
 <nav class="tabs" role="tablist">
-<button role="tab" data-tab="cours" aria-selected="true">Cours</button>
+<button role="tab" data-tab="path" aria-selected="true">Parcours</button>
+<button role="tab" data-tab="rev" aria-selected="false">Révision</button>
 <button role="tab" data-tab="conj" aria-selected="false">Conjugaison</button>
-<button role="tab" data-tab="build" aria-selected="false">Construire</button>
-<button role="tab" data-tab="cards" aria-selected="false">Réviser</button>
 <button role="tab" data-tab="prof" aria-selected="false">Prof</button>
 <button role="tab" data-tab="suivi" aria-selected="false">Suivi</button>
 </nav>
 </header>
 <main>
-<div class="opts">
-<label><input type="checkbox" id="optLat" checked> Afficher la transcription latine</label>
-<label><input type="checkbox" id="optFr"> Cacher le français (je me teste)</label>
-</div>
+<section id="v-path"><div class="path" id="path"></div></section>
 
-<section id="v-cours"><div class="grid"><div class="lessons" id="lessonNav"></div><article id="lesson"></article></div></section>
-
-<section id="v-conj" hidden>
-<div class="card2"><h2>Conjugueur</h2><p class="note">Choisissez un verbe. Les verbes sont classés par famille : chaque famille se conjugue de la même façon.</p>
-<div class="chips" id="verbChips"></div>
-<label class="opts" style="margin:0"><span class="row"><input type="checkbox" id="optNeg"> Forme négative (مَا … شْ)</span></label>
-<div id="conjTable"></div></div>
-<div class="card2"><h2>Entraînement</h2><p class="note">Trouvez la bonne forme. Les réponses viennent du même verbe : il faut regarder la personne et le temps.</p>
-<div id="drill"></div></div>
-</section>
-
-<section id="v-build" hidden>
-<div class="card2"><h2>Construire une phrase</h2><p class="note">Touchez les mots dans le bon ordre (on lit de droite à gauche). Touchez un mot placé pour le retirer. Attention, il y a parfois un intrus.</p>
-<div class="stat"><span>Phrase <b id="bNum">1</b> / <span id="bTot"></span></span><span>Réussies <b id="bOk">0</b></span></div>
-<div class="big fr" id="bFr"></div>
-<div class="slot" id="bSlot" aria-label="Votre phrase"></div>
-<div class="pool" id="bPool"></div>
-<div class="row"><button class="btn" id="bCheck">Vérifier</button><button class="btn alt" id="bHint">Indice</button><button class="btn alt" id="bNext">Phrase suivante</button></div>
-<div class="fb" id="bFb" aria-live="polite"></div>
-<div id="bSol"></div>
-</div>
-</section>
-
-<section id="v-cards" hidden>
-<div class="card2"><h2>Cartes de révision</h2><p class="note">Les mots et phrases de toutes les leçons, plus ceux que vous ajoutez depuis le Prof. Une carte bien sue revient plus tard, une carte ratée revient vite.</p>
-<div class="chips" id="deckChips"></div>
+<section id="v-rev" hidden>
+<div class="hero" id="revHero"></div>
+<div class="card2"><h2>Cartes</h2><p class="note">Les mots et phrases des unités déjà commencées, plus vos phrases du Prof. Une carte bien sue revient plus tard, une carte ratée revient vite.</p>
 <div class="stat"><span>À revoir aujourd'hui <b id="cDue">0</b></span><span>Bien sues <b id="cKnown">0</b></span><span>Total <b id="cTot">0</b></span></div>
 <div class="flash" id="flash"></div>
-<div class="row" style="margin-top:14px;justify-content:center">
+<div class="row" style="margin-top:16px;justify-content:center">
 <button class="btn alt" id="cShow">Voir la réponse</button>
 <button class="btn alt" id="cBad" hidden>À revoir</button>
 <button class="btn" id="cGood" hidden>Je savais</button>
 </div>
-<label class="opts" style="justify-content:center;margin-top:10px"><span class="row"><input type="checkbox" id="optDir"> Sens français → darija</span></label>
+<label class="set" style="justify-content:center;margin-top:10px"><input type="checkbox" id="optDir"> Sens français → darija</label>
 </div>
 </section>
 
-<section id="v-suivi" hidden>
-<div class="card2"><h2>Mon suivi</h2>
-<p class="note">Le temps compte quand l'appli est ouverte et que vous l'utilisez. Après 2 minutes sans toucher l'écran, le compteur se met en pause.</p>
-<div class="kpis">
-<div><span class="note">Aujourd'hui</span><b id="sToday">0 min</b><div class="bar2"><i id="sBar"></i></div><span class="note" id="sLeft"></span></div>
-<div><span class="note">Jours d'affilée</span><b id="sStreak">0</b><span class="note" id="sBest"></span></div>
-<div><span class="note">Cette semaine</span><b id="sWeek">0 min</b><span class="note" id="sAvg"></span></div>
-<div><span class="note">Leçons terminées</span><b><span id="pnum">0</span> / <span id="ptot">0</span></b><div class="bar2"><i id="pbar"></i></div></div>
-</div>
-<h3>Les 7 derniers jours</h3>
-<div class="week" id="sChart"></div>
-<h3>Objectif quotidien</h3>
-<div class="chips" id="goalChips"></div>
-</div>
+<section id="v-conj" hidden>
+<div class="card2"><h2>Conjugueur</h2><p class="note">Choisissez un verbe. Les verbes sont classés par famille : chaque famille se conjugue de la même façon.</p>
+<div class="chips" id="verbChips"></div>
+<label class="set"><input type="checkbox" id="optNeg"> Forme négative (مَا … شْ)</label>
+<div id="conjTable"></div></div>
+<div class="card2"><h2>Entraînement</h2><p class="note">Trouvez la bonne forme : il faut regarder la personne et le temps.</p><div id="drill"></div></div>
 </section>
-<div class="toast" id="toast" role="status" hidden></div>
 
 <section id="v-prof" hidden>
 <div class="card2"><h2>Votre prof de darija</h2>
@@ -236,507 +69,42 @@ textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius
 <textarea id="profIn" placeholder="Ex. : Je voudrais deux kilos de tomates, s'il vous plaît."></textarea>
 <div class="row" style="margin-top:10px"><button class="btn" id="profGo">Demander</button><span class="note" id="profState"></span></div>
 <div class="res" id="profRes"></div>
-<p class="tip" id="profOff" hidden>Le prof utilise Claude : il ne marche que dans la version de l'appli ouverte sur claude.ai. <a href="https://claude.ai/artifact/5PRazMTqJYuWMRbRSMDARh">Ouvrir le prof sur claude.ai</a>. Les phrases gardées là-bas restent dans cette version.</p>
+<p class="tip" id="profOff" hidden>Le prof utilise Claude : il ne marche que dans la version de l'appli ouverte sur claude.ai. <a href="https://claude.ai/artifact/5PRazMTqJYuWMRbRSMDARh">Ouvrir le prof sur claude.ai</a>.</p>
 </div>
 <div class="card2"><h2>Mes phrases</h2><p class="note">Les phrases que vous gardez ici arrivent aussi dans vos cartes de révision.</p><div class="mine" id="mine"></div></div>
 </section>
-<p class="note">Le darija varie selon les régions ; ce cours suit le parler courant de Rabat–Casablanca. La voix de lecture est une voix de synthèse : servez-vous-en comme d'un repère, pas comme d'un modèle exact.</p>
+
+<section id="v-suivi" hidden>
+<div class="card2"><h2>Mon suivi</h2>
+<div class="kpis">
+<div><span class="note">Niveau</span><b id="sLvl">1</b><div class="bar2"><i id="sLvlBar"></i></div><span class="note" id="sLvlTxt"></span></div>
+<div><span class="note">Jours d'affilée</span><b id="sStreak">0</b><span class="note" id="sBest"></span></div>
+<div><span class="note">Aujourd'hui</span><b id="sToday">0 min</b><div class="bar2"><i id="sBar"></i></div><span class="note" id="sLeft"></span></div>
+<div><span class="note">Parcours</span><b id="sPath">0 %</b><div class="bar2"><i id="sPathBar"></i></div><span class="note" id="sPathTxt"></span></div>
+</div>
+<h3>Les 7 derniers jours (minutes)</h3>
+<div class="week" id="sChart"></div>
+<h3>Objectif quotidien</h3>
+<div class="chips" id="goalChips"></div>
+</div>
+<div class="card2"><h2>Badges</h2><p class="note" id="bCount"></p><div class="badges" id="badges"></div></div>
+<div class="card2"><h2>Réglages</h2>
+<label class="set"><input type="checkbox" id="optLat" checked> Afficher la transcription latine</label>
+<label class="set"><input type="checkbox" id="optSnd" checked> Sons des exercices</label>
+<p class="note">Le temps compte quand l'appli est ouverte et que vous l'utilisez ; après 2 minutes sans toucher l'écran, le compteur se met en pause. Le darija varie selon les régions : ce cours suit le parler courant de Rabat–Casablanca. La voix de lecture est une voix de synthèse, à prendre comme un repère.</p>
+</div>
+</section>
 </main>
 
-<script>
-{
-const P=['أَنَا','نْتَا','نْتِي','هُوَ','هِيَ','حْنَا','نْتُومَا','هُومَا'],
-PL=['ana','nta','nti','huwa','hiya','7na','ntuma','huma'],
-PF=['je','tu (masc.)','tu (fém.)','il','elle','nous','vous','ils / elles'];
+<div class="ses" id="ses" hidden role="dialog" aria-modal="true" aria-label="Exercices">
+<div class="ses-top"><button class="x" id="sesX" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sbar"><i id="sesBar"></i></div><span class="combo" id="sesCombo"></span></div>
+<div class="ses-body" id="sesBody"></div>
+<div class="ses-foot" id="sesFoot"></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
 
-// verbes : p = passé, r = présent, i = impératif (nta, nti, ntuma)
-const V=[
-{id:'kteb',fr:'écrire',g:'Verbes réguliers',p:'كْتَبْتْ كْتَبْتِي كْتَبْتِي كْتَبْ كَتْبَاتْ كْتَبْنَا كْتَبْتُو كَتْبُو',pl:'ktebt ktebti ktebti kteb ketbat ktebna ktebtu ketbu',r:'كَنَكْتَبْ كَتَكْتَبْ كَتْكَتْبِي كَيَكْتَبْ كَتَكْتَبْ كَنْكَتْبُو كَتْكَتْبُو كَيْكَتْبُو',rl:'kanekteb katekteb katketbi kayekteb katekteb kanketbu katketbu kayketbu',i:'كْتَبْ كَتْبِي كَتْبُو',il:'kteb ketbi ketbu'},
-{id:'shreb',fr:'boire',g:'Verbes réguliers',p:'شْرَبْتْ شْرَبْتِي شْرَبْتِي شْرَبْ شَرْبَاتْ شْرَبْنَا شْرَبْتُو شَرْبُو',pl:'shrebt shrebti shrebti shreb sherbat shrebna shrebtu sherbu',r:'كَنْشْرَبْ كَتْشْرَبْ كَتْشَرْبِي كَيْشْرَبْ كَتْشْرَبْ كَنْشَرْبُو كَتْشَرْبُو كَيْشَرْبُو',rl:'kanshreb katshreb katsherbi kayshreb katshreb kansherbu katsherbu kaysherbu',i:'شْرَبْ شَرْبِي شَرْبُو',il:'shreb sherbi sherbu'},
-{id:'fhem',fr:'comprendre',g:'Verbes réguliers',p:'فْهَمْتْ فْهَمْتِي فْهَمْتِي فْهَمْ فَهْمَاتْ فْهَمْنَا فْهَمْتُو فَهْمُو',pl:'fhemt fhemti fhemti fhem fehmat fhemna fhemtu fehmu',r:'كَنْفْهَمْ كَتْفْهَمْ كَتْفَهْمِي كَيْفْهَمْ كَتْفْهَمْ كَنْفَهْمُو كَتْفَهْمُو كَيْفَهْمُو',rl:'kanfhem katfhem katfehmi kayfhem katfhem kanfehmu katfehmu kayfehmu',i:'فْهَمْ فَهْمِي فَهْمُو',il:'fhem fehmi fehmu'},
-{id:'khdem',fr:'travailler',g:'Verbes réguliers',p:'خْدَمْتْ خْدَمْتِي خْدَمْتِي خْدَمْ خَدْمَاتْ خْدَمْنَا خْدَمْتُو خَدْمُو',pl:'khdemt khdemti khdemti khdem khedmat khdemna khdemtu khedmu',r:'كَنْخْدَمْ كَتْخْدَمْ كَتْخَدْمِي كَيْخْدَمْ كَتْخْدَمْ كَنْخَدْمُو كَتْخَدْمُو كَيْخَدْمُو',rl:'kankhdem katkhdem katkhedmi kaykhdem katkhdem kankhedmu katkhedmu kaykhedmu',i:'خْدَمْ خَدْمِي خَدْمُو',il:'khdem khedmi khedmu'},
-{id:'khrej',fr:'sortir',g:'Verbes réguliers',p:'خْرَجْتْ خْرَجْتِي خْرَجْتِي خْرَجْ خَرْجَاتْ خْرَجْنَا خْرَجْتُو خَرْجُو',pl:'khrejt khrejti khrejti khrej kherjat khrejna khrejtu kherju',r:'كَنْخْرَجْ كَتْخْرَجْ كَتْخَرْجِي كَيْخْرَجْ كَتْخْرَجْ كَنْخَرْجُو كَتْخَرْجُو كَيْخَرْجُو',rl:'kankhrej katkhrej katkherji kaykhrej katkhrej kankherju katkherju kaykherju',i:'خْرَجْ خَرْجِي خَرْجُو',il:'khrej kherji kherju'},
-{id:'dkhel',fr:'entrer',g:'Verbes réguliers',p:'دْخَلْتْ دْخَلْتِي دْخَلْتِي دْخَلْ دَخْلَاتْ دْخَلْنَا دْخَلْتُو دَخْلُو',pl:'dkhelt dkhelti dkhelti dkhel dekhlat dkhelna dkheltu dekhlu',r:'كَنْدْخَلْ كَتْدْخَلْ كَتْدَخْلِي كَيْدْخَلْ كَتْدْخَلْ كَنْدَخْلُو كَتْدَخْلُو كَيْدَخْلُو',rl:'kandkhel katdkhel katdekhli kaydkhel katdkhel kandekhlu katdekhlu kaydekhlu',i:'دْخَلْ دَخْلِي دَخْلُو',il:'dkhel dekhli dekhlu'},
-{id:'hder',fr:'parler',g:'Verbes réguliers',p:'هْدَرْتْ هْدَرْتِي هْدَرْتِي هْدَرْ هَدْرَاتْ هْدَرْنَا هْدَرْتُو هَدْرُو',pl:'hdert hderti hderti hder hedrat hderna hdertu hedru',r:'كَنْهْدَرْ كَتْهْدَرْ كَتْهَدْرِي كَيْهْدَرْ كَتْهْدَرْ كَنْهَدْرُو كَتْهَدْرُو كَيْهَدْرُو',rl:'kanhder kathder kathedri kayhder kathder kanhedru kathedru kayhedru',i:'هْدَرْ هَدْرِي هَدْرُو',il:'hder hedri hedru'},
-{id:'sken',fr:'habiter',g:'Verbes réguliers',p:'سْكَنْتْ سْكَنْتِي سْكَنْتِي سْكَنْ سَكْنَاتْ سْكَنَّا سْكَنْتُو سَكْنُو',pl:'skent skenti skenti sken seknat skenna skentu seknu',r:'كَنْسْكَنْ كَتْسْكَنْ كَتْسَكْنِي كَيْسْكَنْ كَتْسْكَنْ كَنْسَكْنُو كَتْسَكْنُو كَيْسَكْنُو',rl:'kansken katsken katsekni kaysken katsken kanseknu katseknu kayseknu',i:'سْكَنْ سَكْنِي سَكْنُو',il:'sken sekni seknu'},
-{id:'n3es',fr:'dormir',g:'Verbes réguliers',p:'نْعَسْتْ نْعَسْتِي نْعَسْتِي نْعَسْ نَعْسَاتْ نْعَسْنَا نْعَسْتُو نَعْسُو',pl:'n3est n3esti n3esti n3es ne3sat n3esna n3estu ne3su',r:'كَنْنْعَسْ كَتْنْعَسْ كَتْنَعْسِي كَيْنْعَسْ كَتْنْعَسْ كَنْنَعْسُو كَتْنَعْسُو كَيْنَعْسُو',rl:'kann3es katn3es katne3si kayn3es katn3es kanne3su katne3su kayne3su',i:'نْعَسْ نَعْسِي نَعْسُو',il:'n3es ne3si ne3su'},
-{id:'3ref',fr:'savoir, connaître',g:'Verbes réguliers',p:'عْرَفْتْ عْرَفْتِي عْرَفْتِي عْرَفْ عَرْفَاتْ عْرَفْنَا عْرَفْتُو عَرْفُو',pl:'3reft 3refti 3refti 3ref 3erfat 3refna 3reftu 3erfu',r:'كَنْعْرَفْ كَتْعْرَفْ كَتْعَرْفِي كَيْعْرَفْ كَتْعْرَفْ كَنْعَرْفُو كَتْعَرْفُو كَيْعَرْفُو',rl:'kan3ref kat3ref kat3erfi kay3ref kat3ref kan3erfu kat3erfu kay3erfu',i:'عْرَفْ عَرْفِي عَرْفُو',il:'3ref 3erfi 3erfu'},
-{id:'qder',fr:'pouvoir',g:'Verbes réguliers',p:'قْدَرْتْ قْدَرْتِي قْدَرْتِي قْدَرْ قَدْرَاتْ قْدَرْنَا قْدَرْتُو قَدْرُو',pl:'qdert qderti qderti qder qedrat qderna qdertu qedru',r:'كَنْقْدَرْ كَتْقْدَرْ كَتْقَدْرِي كَيْقْدَرْ كَتْقْدَرْ كَنْقَدْرُو كَتْقَدْرُو كَيْقَدْرُو',rl:'kanqder katqder katqedri kayqder katqder kanqedru katqedru kayqedru'},
-{id:'t3ellem',fr:'apprendre',g:'Verbes réguliers',p:'تْعَلَّمْتْ تْعَلَّمْتِي تْعَلَّمْتِي تْعَلَّمْ تْعَلّْمَاتْ تْعَلَّمْنَا تْعَلَّمْتُو تْعَلّْمُو',pl:"t3ellemt t3ellemti t3ellemti t3ellem t3ellmat t3ellemna t3ellemtu t3ellmu",r:'كَنْتْعَلَّمْ كَتْتْعَلَّمْ كَتْتْعَلّْمِي كَيْتْعَلَّمْ كَتْتْعَلَّمْ كَنْتْعَلّْمُو كَتْتْعَلّْمُو كَيْتْعَلّْمُو',rl:'kant3ellem katt3ellem katt3ellmi kayt3ellem katt3ellem kant3ellmu katt3ellmu kayt3ellmu',i:'تْعَلَّمْ تْعَلّْمِي تْعَلّْمُو',il:'t3ellem t3ellmi t3ellmu'},
-{id:'dar',fr:'faire',g:'Verbes à voyelle longue',p:'دَرْتْ دَرْتِي دَرْتِي دَارْ دَارَتْ دَرْنَا دَرْتُو دَارُو',pl:'dert derti derti dar daret derna dertu daru',r:'كَنْدِيرْ كَتْدِيرْ كَتْدِيرِي كَيْدِيرْ كَتْدِيرْ كَنْدِيرُو كَتْدِيرُو كَيْدِيرُو',rl:'kandir katdir katdiri kaydir katdir kandiru katdiru kaydiru',i:'دِيرْ دِيرِي دِيرُو',il:'dir diri diru'},
-{id:'shaf',fr:'voir, regarder',g:'Verbes à voyelle longue',p:'شُفْتْ شُفْتِي شُفْتِي شَافْ شَافَتْ شُفْنَا شُفْتُو شَافُو',pl:'shuft shufti shufti shaf shafet shufna shuftu shafu',r:'كَنْشُوفْ كَتْشُوفْ كَتْشُوفِي كَيْشُوفْ كَتْشُوفْ كَنْشُوفُو كَتْشُوفُو كَيْشُوفُو',rl:'kanshuf katshuf katshufi kayshuf katshuf kanshufu katshufu kayshufu',i:'شُوفْ شُوفِي شُوفُو',il:'shuf shufi shufu'},
-{id:'qal',fr:'dire',g:'Verbes à voyelle longue',p:'قُلْتْ قُلْتِي قُلْتِي قَالْ قَالَتْ قُلْنَا قُلْتُو قَالُو',pl:'qult qulti qulti qal qalet qulna qultu qalu',r:'كَنْقُولْ كَتْقُولْ كَتْقُولِي كَيْقُولْ كَتْقُولْ كَنْقُولُو كَتْقُولُو كَيْقُولُو',rl:'kanqul katqul katquli kayqul katqul kanqulu katqulu kayqulu',i:'قُولْ قُولِي قُولُو',il:'qul quli qulu'},
-{id:'kan',fr:'être (passé)',g:'Verbes à voyelle longue',p:'كُنْتْ كُنْتِي كُنْتِي كَانْ كَانَتْ كُنَّا كُنْتُو كَانُو',pl:'kont konti konti kan kanet konna kontu kanu',r:'كَنْكُونْ كَتْكُونْ كَتْكُونِي كَيْكُونْ كَتْكُونْ كَنْكُونُو كَتْكُونُو كَيْكُونُو',rl:'kankun katkun katkuni kaykun katkun kankunu katkunu kaykunu',i:'كُونْ كُونِي كُونُو',il:'kun kuni kunu'},
-{id:'msha',fr:'aller, partir',g:'Verbes en -a / -i',p:'مْشِيتْ مْشِيتِي مْشِيتِي مْشَا مْشَاتْ مْشِينَا مْشِيتُو مْشَاوْ',pl:'mshit mshiti mshiti msha mshat mshina mshitu mshaw',r:'كَنْمْشِي كَتْمْشِي كَتْمْشِي كَيْمْشِي كَتْمْشِي كَنْمْشِيوْ كَتْمْشِيوْ كَيْمْشِيوْ',rl:'kanmshi katmshi katmshi kaymshi katmshi kanmshiw katmshiw kaymshiw',i:'سِيرْ سِيرِي سِيرُو',il:'sir siri siru'},
-{id:'ja',fr:'venir',g:'Verbes en -a / -i',p:'جِيتْ جِيتِي جِيتِي جَا جَاتْ جِينَا جِيتُو جَاوْ',pl:'jit jiti jiti ja jat jina jitu jaw',r:'كَنْجِي كَتْجِي كَتْجِي كَيْجِي كَتْجِي كَنْجِيوْ كَتْجِيوْ كَيْجِيوْ',rl:'kanji katji katji kayji katji kanjiw katjiw kayjiw',i:'أَجِي أَجِي أَجِيوْ',il:'aji aji ajiw'},
-{id:'bgha',fr:'vouloir, aimer',g:'Verbes en -a / -i',p:'بْغِيتْ بْغِيتِي بْغِيتِي بْغَا بْغَاتْ بْغِينَا بْغِيتُو بْغَاوْ',pl:'bghit bghiti bghiti bgha bghat bghina bghitu bghaw',r:'كَنْبْغِي كَتْبْغِي كَتْبْغِي كَيْبْغِي كَتْبْغِي كَنْبْغِيوْ كَتْبْغِيوْ كَيْبْغِيوْ',rl:'kanbghi katbghi katbghi kaybghi katbghi kanbghiw katbghiw kaybghiw'},
-{id:'shra',fr:'acheter',g:'Verbes en -a / -i',p:'شْرِيتْ شْرِيتِي شْرِيتِي شْرَا شْرَاتْ شْرِينَا شْرِيتُو شْرَاوْ',pl:'shrit shriti shriti shra shrat shrina shritu shraw',r:'كَنْشْرِي كَتْشْرِي كَتْشْرِي كَيْشْرِي كَتْشْرِي كَنْشْرِيوْ كَتْشْرِيوْ كَيْشْرِيوْ',rl:'kanshri katshri katshri kayshri katshri kanshriw katshriw kayshriw',i:'شْرِي شْرِي شْرِيوْ',il:'shri shri shriw'},
-{id:'3ta',fr:'donner',g:'Verbes en -a / -i',p:'عْطِيتْ عْطِيتِي عْطِيتِي عْطَا عْطَاتْ عْطِينَا عْطِيتُو عْطَاوْ',pl:'3tit 3titi 3titi 3ta 3tat 3tina 3titu 3taw',r:'كَنْعْطِي كَتْعْطِي كَتْعْطِي كَيْعْطِي كَتْعْطِي كَنْعْطِيوْ كَتْعْطِيوْ كَيْعْطِيوْ',rl:'kan3ti kat3ti kat3ti kay3ti kat3ti kan3tiw kat3tiw kay3tiw',i:'عْطِي عْطِي عْطِيوْ',il:'3ti 3ti 3tiw'},
-{id:'qra',fr:'lire, étudier',g:'Verbes en -a / -i',p:'قْرِيتْ قْرِيتِي قْرِيتِي قْرَا قْرَاتْ قْرِينَا قْرِيتُو قْرَاوْ',pl:'qrit qriti qriti qra qrat qrina qritu qraw',r:'كَنْقْرَا كَتْقْرَا كَتْقْرَايْ كَيْقْرَا كَتْقْرَا كَنْقْرَاوْ كَتْقْرَاوْ كَيْقْرَاوْ',rl:'kanqra katqra katqray kayqra katqra kanqraw katqraw kayqraw',i:'قْرَا قْرَايْ قْرَاوْ',il:'qra qray qraw'},
-{id:'kla',fr:'manger',g:'Verbes en -a / -i',p:'كْلِيتْ كْلِيتِي كْلِيتِي كْلَا كْلَاتْ كْلِينَا كْلِيتُو كْلَاوْ',pl:'klit kliti kliti kla klat klina klitu klaw',r:'كَنَاكُلْ كَتَاكُلْ كَتَاكْلِي كَيَاكُلْ كَتَاكُلْ كَنَاكْلُو كَتَاكْلُو كَيَاكْلُو',rl:'kanakul katakul katakli kayakul katakul kanaklu kataklu kayaklu',i:'كُولْ كُولِي كُولُو',il:'kul kuli kulu'}
-].map(v=>{const s=x=>x?x.split(' '):null;return{...v,p:s(v.p),pl:s(v.pl),r:s(v.r),rl:s(v.rl),i:s(v.i),il:s(v.il)}});
-const VB=Object.fromEntries(V.map(v=>[v.id,v]));
-const fut=(a,l)=>['غَا'+a.slice(2),'gha'+l.slice(2)];
-const bare=(a,l)=>[a.slice(2),l.slice(2)];
-const neg=(a,l)=>['مَا '+a+'شْ','ma '+l+'sh'];
-function forms(v,t){ // -> [[ar,lat]x8]
- return P.map((_,k)=>{
-  if(t==='p')return[v.p[k],v.pl[k]];
-  if(t==='r')return[v.r[k],v.rl[k]];
-  if(t==='f')return fut(v.r[k],v.rl[k]);
-  if(t==='b')return bare(v.r[k],v.rl[k]);
- });
-}
-const TN={p:'Passé',r:'Présent',f:'Futur'};
-
-// ---- leçons ----
-// cellule arabe : [ar, lat] ; cellule française : texte
-const L=[
-{id:'pron',t:'Les pronoms personnels',intro:"Tout commence par les pronoms. En darija, on distingue <b>tu</b> au masculin et au féminin, mais pas au pluriel : <b>ntuma</b> sert pour un groupe d'hommes, de femmes ou mixte.",
- b:[{h:['Darija','Français'],rows:[[['أَنَا','ana'],'je, moi'],[['نْتَا','nta'],'tu, toi (à un homme)'],[['نْتِي','nti'],'tu, toi (à une femme)'],[['هُوَ','huwa'],'il, lui'],[['هِيَ','hiya'],'elle'],[['حْنَا','7na'],'nous'],[['نْتُومَا','ntuma'],'vous'],[['هُومَا','huma'],'ils, elles, eux']]},
-  {tip:"<strong>À retenir :</strong> le soukoun (ـْ) sur la première lettre veut dire qu'on l'enchaîne directement avec la suivante, sans voyelle : نْتَا se prononce « nta », pas « inta »."},
-  {ex:[['أَنَا هْنَا','ana hna','Je suis ici.'],['نْتِي فِينْ؟','nti fin?','Toi (f), tu es où ?'],['هُومَا مْعَايَا','huma m3aya','Ils sont avec moi.'],['حْنَا مْنْ فْرَانْسَا','7na men fransa','Nous sommes de France.']]}],
- q:[['Comment dit-on « nous » ?',['حْنَا','نْتُومَا','هُومَا','أَنَا'],0],['« Tu », quand on parle à une femme :',['نْتَا','نْتِي','هِيَ','نْتُومَا'],1],['« Ils / elles » :',['هُوَ','حْنَا','هُومَا','هِيَ'],2]]},
-
-{id:'etre',t:'« Être » au présent et les adjectifs',intro:"Bonne nouvelle : au présent, <b>il n'y a pas de verbe « être »</b>. On met le sujet puis l'adjectif ou le lieu, c'est tout. L'adjectif s'accorde : on ajoute <b>ـَة (-a)</b> au féminin et souvent <b>ـِينْ (-in)</b> au pluriel.",
- b:[{h:['Masculin','Féminin','Pluriel','Français'],rows:[[['مْزْيَانْ','mzyan'],['مْزْيَانَة','mzyana'],['مْزْيَانِينْ','mzyanin'],'bien, bon, beau'],[['عْيَانْ','3yan'],['عْيَانَة','3yana'],['عْيَانِينْ','3yanin'],'fatigué'],[['فَرْحَانْ','fer7an'],['فَرْحَانَة','fer7ana'],['فَرْحَانِينْ','fer7anin'],'content'],[['مْرِيضْ','mrid'],['مْرِيضَة','mrida'],['مْرَاضْ','mrad'],'malade'],[['كْبِيرْ','kbir'],['كْبِيرَة','kbira'],['كْبَارْ','kbar'],'grand'],[['صْغِيرْ','sghir'],['صْغِيرَة','sghira'],['صْغَارْ','sghar'],'petit']]},
-  {tip:"<strong>Le pluriel irrégulier :</strong> les adjectifs de forme فْعِيلْ (kbir, sghir, mrid) font souvent leur pluriel en فْعَالْ (kbar, sghar, mrad). Apprenez-les comme des paires."},
-  {ex:[['أَنَا عْيَانْ','ana 3yan','Je suis fatigué.'],['هِيَ مْرِيضَة','hiya mrida','Elle est malade.'],['الدَّارْ كْبِيرَة','ddar kbira','La maison est grande.'],['حْنَا فَرْحَانِينْ','7na fer7anin','Nous sommes contents.']]},
-  {h3:'Insister sur « en ce moment » : رَا (ra-)',p:"Pour dire « je suis (là, maintenant) », on entend très souvent <b>رَانِي</b>. C'est رَا + un pronom collé à la fin.",h:['Darija','Français'],rows:[[['رَانِي','rani'],'je suis (là)'],[['رَاكْ','rak'],'tu es (m)'],[['رَاكِي','raki'],'tu es (f)'],[['رَاهْ','rah'],'il est'],[['رَاهَا','raha'],'elle est'],[['رَانَا','rana'],'nous sommes'],[['رَاكُمْ','rakum'],'vous êtes'],[['رَاهُمْ','rahum'],'ils sont']]},
-  {ex:[['رَانِي فْالدَّارْ','rani f-ddar','Je suis à la maison.'],['رَاهْ مْشْغُولْ','rah mshghul','Il est occupé.']]}],
- q:[['« Elle est fatiguée » :',['هِيَ عْيَانْ','هِيَ عْيَانَة','هِيَ عْيَانِينْ'],1],['Le pluriel de كْبِيرْ (grand) :',['كْبِيرِينْ','كْبَارْ','كْبِيرَة'],1],['« Je suis à la maison » :',['رَانِي فْالدَّارْ','رَاهْ فْالدَّارْ','رَاكْ فْالدَّارْ'],0]]},
-
-{id:'poss',t:'Mon, ton, son… (possessifs)',intro:"Il y a deux façons de dire « mon, ton, son ». Pour la famille et les mots courts, on <b>colle un suffixe</b> au nom. Pour les objets, on utilise surtout <b>دْيَالْ (dyal)</b> + suffixe, placé après le nom.",
- b:[{h:['Suffixe collé','avec dyal','Français'],rows:[[['دَارِي','dari'],['دْيَالِي','dyali'],'ma maison / à moi'],[['دَارْكْ','darek'],['دْيَالْكْ','dyalek'],'ta maison / à toi'],[['دَارُو','daru'],['دْيَالُو','dyalu'],'sa maison / à lui'],[['دَارْهَا','darha'],['دْيَالْهَا','dyalha'],'sa maison / à elle'],[['دَارْنَا','darna'],['دْيَالْنَا','dyalna'],'notre maison / à nous'],[['دَارْكُمْ','darkum'],['دْيَالْكُمْ','dyalkum'],'votre maison / à vous'],[['دَارْهُمْ','darhum'],['دْيَالْهُمْ','dyalhum'],'leur maison / à eux']]},
-  {tip:"<strong>Le schéma :</strong> nom avec الْ + دْيَالْ + suffixe. Ex. : <span class='ar' lang='ar' style='font-size:22px'>الطُّومُوبِيلْ دْيَالِي</span> = « la voiture de moi » = ma voiture. Le nom garde son article الْ."},
-  {ex:[['التِّيلِيفُونْ دْيَالْهَا','ttilifun dyalha','Son téléphone (à elle).'],['خُويَا وْخْتِي','khuya w khti','Mon frère et ma sœur.'],['السَّارُوتْ دْيَالْكْ','ssarut dyalek','Ta clé.'],['وَاشْ هَادَا دْيَالْكْ؟','wash hada dyalek?','Est-ce que c\'est à toi ?']]}],
- q:[['« Notre maison » :',['دَارْكُمْ','دَارْنَا','دَارْهُمْ'],1],['« Ma voiture » :',['الطُّومُوبِيلْ دْيَالِي','الطُّومُوبِيلْ دْيَالُو','دْيَالِي الطُّومُوبِيلْ'],0],['« À elle » :',['دْيَالُو','دْيَالْهَا','دْيَالْهُمْ'],1]]},
-
-{id:'pres',t:'Le présent : كَـ (ka-)',intro:"Le présent se forme avec <b>كَـ (ka-)</b> devant le verbe, puis une <b>lettre de personne</b> : نْ (je), تْ (tu, elle), يْ (il). Au féminin « tu » on ajoute ـِي à la fin, au pluriel on ajoute ـُو. Ce présent sert pour « maintenant » et pour les habitudes.",
- b:[{h:['Personne','Préfixe / suffixe','Exemple : écrire'],conj:'kteb',pat:['كَنْـ','كَتْـ','كَتْـ … ـِي','كَيْـ','كَتْـ','كَنْـ … ـُو','كَتْـ … ـُو','كَيْـ … ـُو']},
-  {tip:"<strong>Astuce :</strong> regardez la 2<sup>e</sup> lettre : <b>n</b> = moi / nous, <b>t</b> = toi / elle / vous, <b>y</b> = lui / eux. Et la fin : <b>-u</b> = pluriel, <b>-i</b> = « tu » au féminin. Dans le nord et l'est on entend aussi <b>تَـ (ta-)</b> au lieu de كَـ."},
-  {ex:[['كَنْشْرَبْ أَتَايْ كُلّْ نْهَارْ','kanshreb atay koll nhar','Je bois du thé tous les jours.'],['كَيْخْدَمْ فْالْبَنْكَة','kaykhdem f-lbanka','Il travaille à la banque.'],['وَاشْ كَتْهَدْرِي الدَّارِجَة؟','wash kathedri ddarija?','Tu (f) parles darija ?'],['كَنْسَكْنُو حْدَا الْبْحَرْ','kanseknu 7da lb7er','Nous habitons près de la mer.']]}],
- q:[['« Il travaille » :',['كَنْخْدَمْ','كَيْخْدَمْ','كَتْخْدَمْ'],1],['« Nous buvons » :',['كَنْشَرْبُو','كَيْشَرْبُو','كَتْشَرْبُو'],0],['« Tu (f) comprends » :',['كَتْفْهَمْ','كَتْفَهْمِي','كَتْفَهْمُو'],1]]},
-
-{id:'past',t:'Le passé',intro:"Au passé, <b>tout se passe à la fin du verbe</b>. On part de la forme « il » (ex. كْتَبْ = il a écrit) et on ajoute une terminaison. « Tu » est le même au masculin et au féminin.",
- b:[{h:['Personne','Terminaison','Exemple : écrire'],conj:'kteb',t:'p',pat:['ـْتْ (-t)','ـْتِي (-ti)','ـْتِي (-ti)','— (rien)','ـَاتْ (-at)','ـْنَا (-na)','ـْتُو (-tu)','ـُو (-u)']},
-  {tip:"<strong>Verbes en -a</strong> (مْشَا, جَا, كْلَا…) : la voyelle devient <b>ـِي</b> devant la terminaison : مْشِيتْ (je suis allé), مْشِينَا (nous sommes allés). Et « ils » finit en <b>ـَاوْ</b> : مْشَاوْ."},
-  {ex:[['مْشِيتْ لْلسُّوقْ','mshit l-ssuq','Je suis allé(e) au marché.'],['فْهَمْتِي؟','fhemti?','Tu as compris ?'],['إِيهْ، فْهَمْتْ','iyeh, fhemt','Oui, j\'ai compris.'],['كْلِينَا الْكُسْكْسُو','klina lkuskus','Nous avons mangé le couscous.'],['هِيَ كَتْبَاتْ بْرَا','hiya ketbat bra','Elle a écrit une lettre.']]}],
- q:[['« Elle a écrit » :',['كْتَبْ','كَتْبَاتْ','كْتَبْتْ'],1],['« Nous sommes allés » :',['مْشِينَا','مْشَاوْ','مْشِيتُو'],0],['« J\'ai compris » :',['فْهَمْ','فْهَمْتْ','فَهْمُو'],1]]},
-
-{id:'fut',t:'Le futur : غَادِي / غَا',intro:"Pour le futur, on remplace simplement <b>كَـ</b> du présent par <b>غَا</b> (forme courte, la plus courante) ou on met <b>غَادِي</b> devant le verbe sans كَـ.",
- b:[{h:['Personne','Futur de « aller »'],conj:'msha',t:'f'},
-  {tip:"<strong>Recette :</strong> كَنْمْشِي (je vais) → on enlève كَـ → نْمْشِي → on ajoute غَا → <b>غَانْمْشِي</b> (j'irai). Les deux formes غَادِي نْمْشِي et غَانْمْشِي veulent dire la même chose."},
-  {ex:[['غَانْمْشِي غْدَّا','ghanmshi ghedda','J\'irai demain.'],['وَاشْ غَاتْجِي؟','wash ghatji?','Tu vas venir ?'],['غَادِي نَاكْلُو دَابَا','ghadi naklu daba','Nous allons manger maintenant.'],['غَانْتْعَلَّمْ الدَّارِجَة','ghant3ellem ddarija','Je vais apprendre le darija.']]}],
- q:[['« Je viendrai » :',['كَنْجِي','غَانْجِي','جِيتْ'],1],['« Ils vont travailler » :',['غَايْخَدْمُو','كَيْخَدْمُو','خَدْمُو'],0]]},
-
-{id:'neg',t:'La négation : مَا … شْ et مَاشِي',intro:"Avec un <b>verbe</b> (et avec عَنْدْ « avoir »), on entoure : <b>مَا</b> devant et <b>شْ</b> collé à la fin. Devant un <b>nom ou un adjectif</b>, on utilise <b>مَاشِي</b>.",
- b:[{h:['Affirmatif','Négatif','Français'],rows:[[['فْهَمْتْ','fhemt'],['مَا فْهَمْتْشْ','ma fhemtsh'],"je n'ai pas compris"],[['كَنْهْدَرْ','kanhder'],['مَا كَنْهْدَرْشْ','ma kanhdersh'],'je ne parle pas'],[['غَانْمْشِي','ghanmshi'],['مَا غَانْمْشِيشْ','ma ghanmshish'],"je n'irai pas"],[['عَنْدِي','3endi'],['مَا عَنْدِيشْ','ma 3endish'],"je n'ai pas"],[['أَنَا مْغْرِبِي','ana meghribi'],['أَنَا مَاشِي مْغْرِبِي','ana mashi meghribi'],'je ne suis pas marocain']]},
-  {tip:"<strong>Avec « rien », « jamais », « personne »</strong>, on garde مَا mais on enlève شْ : مَا شُفْتْ وَالُو (je n'ai rien vu), مَا جَا حْتَّى وَاحْدْ (personne n'est venu)."},
-  {ex:[['مَا فْهَمْتْشْ، عَاوْدْ عْفَاكْ','ma fhemtsh, 3awed 3afak',"Je n'ai pas compris, répète s'il te plaît."],['مَا كَنْهْدَرْشْ الدَّارِجَة مْزْيَانْ','ma kanhdersh ddarija mzyan','Je ne parle pas bien darija.'],['هَادْشِي مَاشِي غَالِي','hadshi mashi ghali',"Ce n'est pas cher."],['مَا شُفْتْ وَالُو','ma shuft walu',"Je n'ai rien vu."]]}],
- q:[['« Je n\'ai pas compris » :',['مَاشِي فْهَمْتْ','مَا فْهَمْتْشْ','فْهَمْتْشْ'],1],['« Ce n\'est pas cher » :',['مَا غَالِيشْ','هَادْشِي مَاشِي غَالِي','مَا هَادْشِي غَالِي'],1],['« Je n\'ai rien vu » :',['مَا شُفْتْ وَالُو','مَا شُفْتْشْ وَالُو','مَاشِي شُفْتْ وَالُو'],0]]},
-
-{id:'quest',t:'Poser des questions',intro:"Le mot interrogatif se met <b>au début</b>, et le reste de la phrase ne change pas. Pour une question oui / non, on commence par <b>وَاشْ</b>.",
- b:[{h:['Darija','Français'],rows:[[['وَاشْ','wash'],'est-ce que'],[['شْنُو','shnu'],'quoi, qu\'est-ce que'],[['شْكُونْ','shkun'],'qui'],[['فِينْ','fin'],'où'],[['مْنِينْ','mnin'],"d'où"],[['فُوقَاشْ','fuqash'],'quand'],[['عْلَاشْ','3lash'],'pourquoi'],[['كِيفَاشْ','kifash'],'comment'],[['شْحَالْ','sh7al'],'combien (quantité)'],[['بْشْحَالْ','bsh7al'],'combien (prix)'],[['أَشْمَنْ','ashmen'],'quel, lequel']]},
-  {ex:[['شْنُو سْمِيتْكْ؟','shnu smitek?',"Comment tu t'appelles ?"],['فِينْ كَتْسْكَنْ؟','fin katsken?','Où habites-tu ?'],['بْشْحَالْ هَادِي؟','bsh7al hadi?','Combien coûte celle-ci ?'],['عْلَاشْ مَا جِيتِيشْ؟','3lash ma jitish?',"Pourquoi tu n'es pas venu ?"],['وَاشْ كَتْفْهَمْ الْفْرَانْسَاوِيَّة؟','wash katfhem lfransawiya?','Tu comprends le français ?']]}],
- q:[['« Où » :',['فُوقَاشْ','فِينْ','شْكُونْ'],1],['« Pourquoi » :',['عْلَاشْ','كِيفَاشْ','شْنُو'],0],['Pour demander un prix :',['شْحَالْ','بْشْحَالْ','أَشْمَنْ'],1]]},
-
-{id:'avoir',t:'Avoir : عَنْدْ et « il y a » : كَايْنْ',intro:"« Avoir » n'est pas un verbe en darija : c'est <b>عَنْدْ (« chez »)</b> + un suffixe. Au passé, on met كَانْ devant. « Il y a » se dit <b>كَايْنْ</b>.",
- b:[{h:['Darija','Français'],rows:[[['عَنْدِي','3endi'],"j'ai"],[['عَنْدَكْ','3endek'],'tu as'],[['عَنْدُو','3endu'],'il a'],[['عَنْدْهَا','3endha'],'elle a'],[['عَنْدْنَا','3endna'],'nous avons'],[['عَنْدْكُمْ','3endkum'],'vous avez'],[['عَنْدْهُمْ','3endhum'],'ils ont']]},
-  {tip:"<strong>Passé et négation :</strong> كَانْ عَنْدِي (j'avais), مَا عَنْدِيشْ (je n'ai pas). Pour « il y a » : كَايْنْ / مَا كَايْنْشْ (il n'y a pas)."},
-  {ex:[['عَنْدِي جُوجْ وْلَادْ','3endi juj wlad',"J'ai deux enfants."],['وَاشْ عَنْدَكْ الصَّرْفْ؟','wash 3endek sserf?','Tu as de la monnaie ?'],['مَا عَنْدِيشْ الْوَقْتْ','ma 3endish lweqt',"Je n'ai pas le temps."],['كَايْنْ النَّاسْ بْزَّافْ','kayn nnas bezzaf',"Il y a beaucoup de monde."],['مَا كَايْنْ مُشْكِلْ','ma kayn mushkil',"Il n'y a pas de problème."]]}],
- q:[['« Nous avons » :',['عَنْدْهُمْ','عَنْدْنَا','عَنْدْكُمْ'],1],['« Je n\'ai pas » :',['مَا عَنْدِيشْ','مَاشِي عَنْدِي','مَا كَايْنْشْ'],0]]},
-
-{id:'modal',t:'Vouloir, devoir, pouvoir + verbe',intro:"C'est la clé pour faire des phrases longues ! Après <b>بْغِيتْ</b> (je veux), <b>خَاصّْنِي</b> (je dois) ou <b>نْقْدَرْ</b> (je peux), le 2<sup>e</sup> verbe se met <b>au présent sans كَـ</b>.",
- b:[{h:['Personne','« aller » sans كَـ'],conj:'msha',t:'b'},
-  {tip:"<strong>Attention :</strong> « je veux » se dit au passé : <b>بْغِيتْ</b> (bghit). Les deux verbes portent la personne : بْغِيتْ نْمْشِي = je veux (que j')aille ; بْغَا يْمْشِي = il veut aller."},
-  {h3:'Devoir : خَاصّْ + suffixe',h:['Darija','Français'],rows:[[['خَاصّْنِي','khassni'],'je dois'],[['خَاصّْكْ','khassek'],'tu dois'],[['خَاصُّو','khassu'],'il doit'],[['خَاصّْهَا','khassha'],'elle doit'],[['خَاصّْنَا','khassna'],'nous devons'],[['خَاصّْكُمْ','khasskum'],'vous devez'],[['خَاصّْهُمْ','khasshum'],'ils doivent']]},
-  {ex:[['بْغِيتْ نْشْرِي الْخُبْزْ','bghit nshri lkhobz','Je veux acheter du pain.'],['خَاصّْنِي نْخْدَمْ غْدَّا','khassni nkhdem ghedda','Je dois travailler demain.'],['وَاشْ تْقْدَرْ تْعَاوْنِّي؟','wash teqder t3awenni?','Tu peux m\'aider ?'],['مَا نْقْدَرْشْ نْجِي','ma nqdersh nji','Je ne peux pas venir.'],['بْغَاتْ تْتْعَلَّمْ الدَّارِجَة','bghat tt3ellem ddarija','Elle veut apprendre le darija.']]}],
- q:[['« Je veux manger » :',['بْغِيتْ كَنَاكُلْ','بْغِيتْ نَاكُلْ','بْغِيتْ كْلِيتْ'],1],['« Je dois partir » :',['خَاصّْنِي نْمْشِي','خَاصّْكْ نْمْشِي','خَاصّْنِي كَنْمْشِي'],0],['« Il veut venir » :',['بْغَا يْجِي','بْغِيتْ يْجِي','بْغَا نْجِي'],0]]},
-
-{id:'prep',t:'Les petits mots de lieu',intro:"Les prépositions courtes (فْ, لْ) se <b>collent</b> au mot suivant. Avec un pronom, on ajoute le suffixe : مْعَ + أَنَا = <b>مْعَايَا</b> (avec moi).",
- b:[{h:['Darija','Français'],rows:[[['فْ','f-'],'dans, à, en'],[['لْ','l-'],'vers, à, pour'],[['مْنْ','men'],'de, depuis'],[['مْعَ','m3a'],'avec'],[['عْلَى','3la'],'sur, à propos de'],[['فُوقْ','fuq'],'au-dessus de'],[['تَحْتْ','te7t'],'sous'],[['حْدَا','7da'],'à côté de'],[['قْدَّامْ','qeddam'],'devant'],[['مُورْ','mur'],'derrière'],[['بِينْ','bin'],'entre']]},
-  {h3:'Avec moi, avec toi…',h:['Darija','Français'],rows:[[['مْعَايَا','m3aya'],'avec moi'],[['مْعَاكْ','m3ak'],'avec toi'],[['مْعَاهْ','m3ah'],'avec lui'],[['مْعَاهَا','m3aha'],'avec elle'],[['مْعَانَا','m3ana'],'avec nous'],[['مْعَاكُمْ','m3akum'],'avec vous'],[['مْعَاهُمْ','m3ahum'],'avec eux']]},
-  {ex:[['أَجِي مْعَايَا','aji m3aya','Viens avec moi.'],['السَّارُوتْ فُوقْ الطَّبْلَة','ssarut fuq ttebla','La clé est sur la table.'],['جِيتْ مْنْ فْرَانْسَا','jit men fransa','Je suis venu(e) de France.'],['مْشَاوْ لْلْبْحَرْ','mshaw l-lb7er','Ils sont allés à la plage.']]}],
- q:[['« Avec moi » :',['مْعَاكْ','مْعَايَا','مْعَاهْ'],1],['« Sous » :',['فُوقْ','تَحْتْ','مُورْ'],1]]},
-
-{id:'nombres',t:'Les nombres et les prix',intro:"Indispensable au souk. Notez que <b>2 se dit جُوجْ (juj)</b>. Les prix se donnent souvent en dirhams, mais certains comptent encore en <b>ryal</b> (1 dirham = 20 ryals) : en cas de doute, demandez « b-ddrhem ? ».",
- b:[{h:['Chiffre','Darija'],rows:[['1',['وَاحْدْ','wa7ed']],['2',['جُوجْ','juj']],['3',['تْلَاتَة','tlata']],['4',['رْبْعَة','reb3a']],['5',['خْمْسَة','khemsa']],['6',['سْتَّة','setta']],['7',['سْبْعَة','seb3a']],['8',['تْمْنْيَة','tmenya']],['9',['تْسْعُودْ','tes3ud']],['10',['عْشْرَة','3eshra']],['20',['عْشْرِينْ','3eshrin']],['50',['خْمْسِينْ','khemsin']],['100',['مْيَة','mya']]]},
-  {ex:[['بْشْحَالْ هَادَا؟','bsh7al hada?','Combien ça coûte ?'],['عْشْرِينْ دَرْهَمْ','3eshrin derhem','Vingt dirhams.'],['غَالِي بْزَّافْ','ghali bezzaf','C\'est très cher.'],['نْقَّصْ شْوِيَّة عْفَاكْ','neqqes shwiya 3afak',"Baisse un peu, s'il te plaît."],['عْطِينِي جُوجْ كِيلُو','3tini juj kilu','Donne-moi deux kilos.']]}],
- q:[['« Deux » :',['جُوجْ','تْلَاتَة','وَاحْدْ'],0],['« Combien ça coûte ? » :',['شْحَالْ هَادَا؟','بْشْحَالْ هَادَا؟','فِينْ هَادَا؟'],1]]},
-
-{id:'expr',t:'Expressions du quotidien',intro:"Ces petites expressions reviennent dans toutes les conversations. Les connaître par cœur rend tout de suite plus à l'aise.",
- b:[{h:['Darija','Français'],rows:[[['السّْلَامُ عْلِيكُمْ','ssalamu 3likum'],'bonjour'],[['لَابَاسْ؟','labas?'],'ça va ?'],[['لَابَاسْ، الْحَمْدُ لله','labas, l7amdullah'],'ça va, merci à Dieu'],[['بْسْلَامَة','bslama'],'au revoir'],[['عْفَاكْ','3afak'],"s'il te plaît"],[['شُكْرًا','shukran'],'merci'],[['بْلَا جْمِيلْ','bla jmil'],'de rien'],[['وَاخَّا','wakha'],"d'accord"],[['صَافِي','safi'],"c'est bon, ça suffit"],[['يَالَّاهْ','yallah'],'allez, on y va'],[['دَابَا','daba'],'maintenant'],[['مْنْ بْعْدْ','men be3d'],'après, plus tard'],[['شْوِيَّة','shwiya'],'un peu'],[['بْزَّافْ','bezzaf'],'beaucoup'],[['إِيهْ / لَا','iyeh / la'],'oui / non'],[['سْمْحْ لِيَّا','smeh liya'],'pardon, excuse-moi'],[['بْالصَّحَّة','bssa7a'],'bon appétit, santé'],[['اللهْ يْعَاوْنْكْ','llah y3awnek'],'bon courage (Dieu t\'aide)'],[['إِنْ شَاءَ اللهْ','inshallah'],"si Dieu le veut"]]}],
- q:[['« D\'accord » :',['وَاخَّا','صَافِي','يَالَّاهْ'],0],['« S\'il te plaît » :',['شُكْرًا','عْفَاكْ','بْسْلَامَة'],1],['« Maintenant » :',['مْنْ بْعْدْ','دَابَا','شْوِيَّة'],1]]}
-];
-
-// ---- phrases à construire ----
-const S=[
-['Je bois du thé.',[['كَنْشْرَبْ','kanshreb'],['أَتَايْ','atay']],[['كَيْشْرَبْ','kayshreb']]],
-['Elle est fatiguée aujourd\'hui.',[['هِيَ','hiya'],['عْيَانَة','3yana'],['الْيُومْ','lyum']],[['عْيَانْ','3yan']]],
-['Ma maison est petite.',[['الدَّارْ','ddar'],['دْيَالِي','dyali'],['صْغِيرَة','sghira']]],
-['Il travaille à la banque.',[['هُوَ','huwa'],['كَيْخْدَمْ','kaykhdem'],['فْالْبَنْكَة','f-lbanka']],[['كَنْخْدَمْ','kankhdem']]],
-['Tu (f) parles darija ?',[['وَاشْ','wash'],['كَتْهَدْرِي','kathedri'],['الدَّارِجَة؟','ddarija?']],[['كَتْهْدَرْ','kathder']]],
-['Où habites-tu ?',[['فِينْ','fin'],['كَتْسْكَنْ؟','katsken?']]],
-['Combien coûte ceci ?',[['بْشْحَالْ','bsh7al'],['هَادَا؟','hada?']],[['شْحَالْ','sh7al']]],
-['Nous avons mangé le couscous.',[['كْلِينَا','klina'],['الْكُسْكْسُو','lkuskus']],[['كْلَاوْ','klaw']]],
-['Elle a écrit une lettre.',[['كَتْبَاتْ','ketbat'],['بْرَا','bra']],[['كْتَبْ','kteb']]],
-['Ils sont allés à la plage.',[['مْشَاوْ','mshaw'],['لْلْبْحَرْ','l-lb7er']],[['مْشِينَا','mshina']]],
-['Je suis venu(e) de France.',[['جِيتْ','jit'],['مْنْ','men'],['فْرَانْسَا','fransa']]],
-['J\'irai demain.',[['غَانْمْشِي','ghanmshi'],['غْدَّا','ghedda']],[['مْشِيتْ','mshit']]],
-['Je vais apprendre le darija.',[['غَانْتْعَلَّمْ','ghant3ellem'],['الدَّارِجَة','ddarija']]],
-['Je n\'ai pas compris.',[['مَا','ma'],['فْهَمْتْشْ','fhemtsh']],[['مَاشِي','mashi']]],
-['Je n\'ai pas le temps.',[['مَا','ma'],['عَنْدِيشْ','3endish'],['الْوَقْتْ','lweqt']]],
-['Je ne suis pas marocain.',[['أَنَا','ana'],['مَاشِي','mashi'],['مْغْرِبِي','meghribi']],[['مَا','ma']]],
-['Pourquoi tu n\'es pas venu ?',[['عْلَاشْ','3lash'],['مَا','ma'],['جِيتِيشْ؟','jitish?']]],
-['Tu as vu le film ?',[['وَاشْ','wash'],['شُفْتِي','shufti'],['الْفِيلْمْ؟','lfilm?']],[['شُفْتْ','shuft']]],
-['J\'ai deux enfants.',[['عَنْدِي','3endi'],['جُوجْ','juj'],['وْلَادْ','wlad']]],
-['Nous n\'avons pas d\'eau.',[['مَا','ma'],['عَنْدْنَاشْ','3endnash'],['الْمَا','lma']]],
-['Il y a beaucoup de monde.',[['كَايْنْ','kayn'],['النَّاسْ','nnas'],['بْزَّافْ','bezzaf']]],
-['Je veux acheter du pain.',[['بْغِيتْ','bghit'],['نْشْرِي','nshri'],['الْخُبْزْ','lkhobz']],[['كَنْشْرِي','kanshri']]],
-['Je dois travailler demain.',[['خَاصّْنِي','khassni'],['نْخْدَمْ','nkhdem'],['غْدَّا','ghedda']],[['كَنْخْدَمْ','kankhdem']]],
-['Tu peux m\'aider ?',[['وَاشْ','wash'],['تْقْدَرْ','teqder'],['تْعَاوْنِّي؟','t3awenni?']]],
-['Je ne peux pas venir.',[['مَا','ma'],['نْقْدَرْشْ','nqdersh'],['نْجِي','nji']],[['جِيتْ','jit']]],
-['Viens avec moi.',[['أَجِي','aji'],['مْعَايَا','m3aya']],[['مْعَاكْ','m3ak']]],
-['La clé est sur la table.',[['السَّارُوتْ','ssarut'],['فُوقْ','fuq'],['الطَّبْلَة','ttebla']]],
-['Donne-moi un café, s\'il te plaît.',[['عْطِينِي','3tini'],['وَاحْدْ','wa7ed'],['الْقَهْوَة','lqehwa'],['عْفَاكْ','3afak']]],
-['Ils mangent le couscous le vendredi.',[['كَيَاكْلُو','kayaklu'],['الْكُسْكْسُو','lkuskus'],['نْهَارْ','nhar'],['الْجُمْعَة','ljum3a']],[['كَيَاكُلْ','kayakul']]],
-['Elle veut apprendre le darija.',[['بْغَاتْ','bghat'],['تْتْعَلَّمْ','tt3ellem'],['الدَّارِجَة','ddarija']],[['بْغِيتْ','bghit']]]
-];
-
-// ---- état ----
-const KEY='darija-v1';
-let st={done:{},cards:{},mine:[],lat:true,time:{},goal:20};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st={...st,...s}}catch(e){}
-let ui={tab:'cours',les:0,verb:'kteb',bi:0,deck:'all'};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,docRef=null,saveT=null;
-function save(){
- try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
- if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set({done:st.done,cards:st.cards,mine:st.mine,lat:st.lat,time:st.time,goal:st.goal}).catch(()=>{}),800)}
-}
-const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-
-// ---- voix ----
-let tts=null;const IN_CLAUDE=!!window.claude?.use;
-const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-const sayBtn=ar=>`<button class="say" data-say="${esc(ar)}" aria-label="Écouter" ${tts?'':'hidden'}>${SPK}</button>`;
-const arw=(a,l,tag='div')=>`<${tag} class="ar" lang="ar">${esc(a)}</${tag}><div class="lat">${esc(l)}</div>`;
-
-// ---- progression ----
-function prog(){
- const n=L.filter(l=>st.done[l.id]).length;
- $('pnum').textContent=n;$('ptot').textContent=L.length;$('pbar').style.width=(n/L.length*100)+'%';
-}
-
-// ---- cours ----
-function conjRows(v,t,pat){
- const f=forms(v,t||'r');
- return P.map((p,k)=>`<tr><td><span class="ar" lang="ar" style="font-size:20px">${p}</span> <span class="fr">${PF[k]}</span></td>${pat?`<td class="c-ar"><span class="ar" lang="ar" style="font-size:20px">${esc(pat[k])}</span></td>`:''}<td class="c-ar"><div class="cell">${sayBtn(f[k][0])}<div>${arw(f[k][0],f[k][1])}</div></div></td></tr>`).join('');
-}
-function table(b){
- const body=b.conj?conjRows(VB[b.conj],b.t,b.pat):b.rows.map(r=>`<tr>${r.map(c=>Array.isArray(c)?`<td class="c-ar"><div class="cell">${sayBtn(c[0])}<div>${arw(c[0],c[1])}</div></div></td>`:`<td class="fr">${esc(c)}</td>`).join('')}</tr>`).join('');
- return `<div class="scroll"><table class="${b.conj?'conj':''}"><thead><tr>${b.h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
-}
-function exList(ex){return `<h3>Exemples</h3><div class="ex">${ex.map(e=>`<div class="exi"><div>${arw(e[0],e[1])}</div>${sayBtn(e[0])}<div class="fr">${esc(e[2])}</div></div>`).join('')}</div>`}
-function lessonNav(){
- $('lessonNav').innerHTML=L.map((l,i)=>`<button data-l="${i}" aria-current="${i===ui.les}"><span class="num ${st.done[l.id]?'done':''}">${i+1}</span><span>${l.t}</span></button>`).join('');
-}
-function renderLesson(){
- const l=L[ui.les];
- let h=`<p class="note">Leçon ${ui.les+1} sur ${L.length}</p><h2>${l.t}</h2><p class="intro">${l.intro}</p>`;
- for(const b of l.b){
-  if(b.tip)h+=`<div class="tip">${b.tip}</div>`;
-  if(b.h3)h+=`<h3>${b.h3}</h3>`;
-  if(b.p)h+=`<p>${b.p}</p>`;
-  if(b.h)h+=table(b);
-  if(b.ex)h+=exList(b.ex);
- }
- h+=`<div class="quiz"><h3 style="margin-top:0">Petit test</h3>${l.q.map((q,qi)=>`<div class="q"><p>${esc(q[0])}</p><div class="ch">${q[1].map((c,ci)=>`<button data-q="${qi}" data-c="${ci}"><span class="ar" lang="ar">${esc(c)}</span></button>`).join('')}</div></div>`).join('')}<div class="fb" id="qFb" aria-live="polite"></div></div>`;
- h+=`<div class="nextl"><button class="btn alt" id="prevL" ${ui.les?'':'disabled'}>Leçon précédente</button><button class="btn" id="nextL" ${ui.les<L.length-1?'':'disabled'}>Leçon suivante</button></div>`;
- $('lesson').innerHTML=h;
- lessonNav();
- qAns={};
-}
-let qAns={};
-$('lesson').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.id==='nextL'){ui.les++;renderLesson();$('lesson').scrollIntoView({block:'start'});return}
- if(b.id==='prevL'){ui.les--;renderLesson();$('lesson').scrollIntoView({block:'start'});return}
- if(b.dataset.q!==undefined){
-  const l=L[ui.les],qi=+b.dataset.q,ci=+b.dataset.c,ok=l.q[qi][2]===ci;
-  if(qAns[qi]!==undefined&&qAns[qi]) return;
-  b.classList.add(ok?'good':'wrong');
-  if(ok){qAns[qi]=true}else if(qAns[qi]===undefined)qAns[qi]=false;
-  const all=l.q.every((_,i)=>qAns[i]===true);
-  if(all){const sc=l.q.filter((_,i)=>qAns[i]!==false).length;$('qFb').className='fb ok';$('qFb').textContent=`Leçon terminée ! ${sc} / ${l.q.length} du premier coup.`;st.done[l.id]=Math.max(st.done[l.id]||0,sc)||1;save();prog();lessonNav()}
-  else if(!ok){$('qFb').className='fb ko';$('qFb').textContent='Pas tout à fait, réessayez.'}
-  else{$('qFb').textContent=''}
- }
-});
-$('lessonNav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ui.les=+b.dataset.l;renderLesson()}});
-
-// ---- conjugaison ----
-function verbChips(){
- let g='',h='';
- for(const v of V){if(v.g!==g){g=v.g;h+=`<div style="width:100%;font-weight:600;margin-top:6px">${g}</div>`}h+=`<button class="chip" data-v="${v.id}" aria-pressed="${v.id===ui.verb}"><span class="ar" lang="ar">${esc(v.p[3])}</span><span>${v.fr}</span></button>`}
- $('verbChips').innerHTML=h;
-}
-function renderConj(){
- const v=VB[ui.verb],ng=$('optNeg').checked;
- const T=['p','r','f'].map(t=>forms(v,t).map(f=>ng?neg(f[0],f[1]):f));
- let h=`<div class="scroll ${ng?'neg-on':''}"><table class="conj"><thead><tr><th>Personne</th><th>Passé</th><th>Présent</th><th>Futur</th></tr></thead><tbody>`;
- h+=P.map((p,k)=>`<tr><td><span class="ar" lang="ar" style="font-size:20px">${p}</span><div class="lat">${PL[k]}</div><div class="fr note">${PF[k]}</div></td>${T.map(c=>`<td class="c-ar"><div class="cell">${sayBtn(c[k][0])}<div>${arw(c[k][0],c[k][1])}</div></div></td>`).join('')}</tr>`).join('');
- h+='</tbody></table></div>';
- if(v.i&&!ng)h+=`<h3>Impératif</h3><div class="ex">${['à un homme','à une femme','à plusieurs'].map((x,k)=>`<div class="exi"><div>${arw(v.i[k],v.il[k])}</div>${sayBtn(v.i[k])}<div class="fr">${x}</div></div>`).join('')}</div>`;
- if(ui.verb==='msha'&&!ng)h+=`<div class="tip"><strong>À noter :</strong> l'impératif de « aller » vient d'un autre verbe : سِيرْ (vas-y).</div>`;
- if(ui.verb==='bgha')h+=`<div class="tip"><strong>À noter :</strong> pour « je veux » maintenant, on dit le passé : بْغِيتْ. Le présent كَنْبْغِي veut plutôt dire « j'aime » (habitude, affection).</div>`;
- $('conjTable').innerHTML=h;
-}
-$('verbChips').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){ui.verb=b.dataset.v;verbChips();renderConj()}});
-$('optNeg').addEventListener('change',renderConj);
-// drill
-let dr=null,drScore=[0,0];
-const rnd=n=>Math.floor(Math.random()*n);
-const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-function newDrill(){
- const v=V[rnd(V.length)],t=['p','r','f'][rnd(3)];let k=rnd(8);if(t==='p'&&k===2)k=1;
- const F=forms(v,t),ans=F[k];
- const pool=[];
- F.forEach((f,i)=>{if(f[0]!==ans[0])pool.push(f)});
- ['p','r','f'].filter(x=>x!==t).forEach(x=>{const f=forms(v,x)[k];if(f[0]!==ans[0])pool.push(f)});
- const uniq=[];for(const f of shuf(pool))if(!uniq.some(u=>u[0]===f[0]))uniq.push(f);
- dr={v,t,k,ans,opts:shuf([ans,...uniq.slice(0,3)]),done:false};
- $('drill').innerHTML=`<div class="big"><span class="ar" lang="ar" style="font-size:28px">${P[k]}</span> · ${TN[t].toLowerCase()} de <b>${v.fr}</b> <span class="ar" lang="ar" style="font-size:24px">(${esc(v.p[3])})</span></div><div class="ch">${dr.opts.map((o,i)=>`<button data-d="${i}">${arw(o[0],o[1],'span')}</button>`).join('')}</div><div class="fb" id="dFb" aria-live="polite"></div><div class="row" style="margin-top:10px"><button class="btn" id="dNext">Suivant</button><span class="note">Score : ${drScore[0]} / ${drScore[1]}</span></div>`;
-}
-$('drill').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.id==='dNext'){newDrill();return}
- if(b.dataset.d===undefined||dr.done)return;
- const o=dr.opts[+b.dataset.d],ok=o[0]===dr.ans[0];
- dr.done=true;drScore[1]++;if(ok)drScore[0]++;
- b.classList.add(ok?'good':'wrong');
- [...$('drill').querySelectorAll('[data-d]')].forEach(x=>{if(dr.opts[+x.dataset.d][0]===dr.ans[0])x.classList.add('good')});
- $('dFb').className='fb '+(ok?'ok':'ko');
- $('dFb').textContent=ok?'Bravo !':`La bonne réponse : ${dr.ans[1]}`;
- if(tts)speak(dr.ans[0]);
-});
-
-// ---- construire ----
-let bs=null,bOk=0;
-function newBuild(){
- const s=S[ui.bi];
- const tiles=shuf([...s[1].map((w,i)=>({w,i})),...(s[2]||[]).map(w=>({w,i:-1}))]);
- bs={s,tiles,placed:[],checked:false};
- $('bNum').textContent=ui.bi+1;$('bTot').textContent=S.length;$('bOk').textContent=bOk;
- $('bFr').textContent=s[0];$('bFb').textContent='';$('bSol').innerHTML='';
- drawBuild();
-}
-function drawBuild(){
- $('bSlot').innerHTML=bs.placed.map((t,j)=>`<button class="tile" data-p="${j}">${arw(bs.tiles[t].w[0],bs.tiles[t].w[1],'span')}</button>`).join('');
- $('bPool').innerHTML=bs.tiles.map((t,j)=>`<button class="tile ${bs.placed.includes(j)?'used':''}" data-t="${j}">${arw(t.w[0],t.w[1],'span')}</button>`).join('');
-}
-$('bPool').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||bs.placed.includes(+b.dataset.t))return;bs.placed.push(+b.dataset.t);drawBuild()});
-$('bSlot').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;bs.placed.splice(+b.dataset.p,1);drawBuild();$('bFb').textContent=''});
-$('bCheck').addEventListener('click',()=>{
- const s=bs.s,got=bs.placed.map(j=>bs.tiles[j].w[0]).join(' '),want=s[1].map(w=>w[0]).join(' ');
- const ok=got===want;
- $('bFb').className='fb '+(ok?'ok':'ko');
- if(ok){$('bFb').textContent='Parfait !';if(!bs.checked){bOk++;$('bOk').textContent=bOk}bs.checked=true;$('bSol').innerHTML=`<div class="exi" style="margin-top:10px"><div>${arw(want,s[1].map(w=>w[1]).join(' '))}</div>${sayBtn(want)}<div class="fr">${esc(s[0])}</div></div>`;if(tts)speak(want)}
- else{bs.checked=true;$('bFb').textContent=bs.placed.length<s[1].length?'Il manque des mots.':'Pas encore : vérifiez l\'ordre et la forme des mots.'}
-});
-$('bHint').addEventListener('click',()=>{
- const s=bs.s;let n=0;while(n<bs.placed.length&&bs.tiles[bs.placed[n]].w[0]===s[1][n][0])n++;
- bs.placed=bs.placed.slice(0,n);
- if(n<s[1].length){const j=bs.tiles.findIndex((t,j)=>t.w[0]===s[1][n][0]&&!bs.placed.includes(j));if(j>=0)bs.placed.push(j)}
- drawBuild();bs.checked=true;$('bFb').className='fb';$('bFb').textContent='Un mot de plus a été placé.';
-});
-$('bNext').addEventListener('click',()=>{ui.bi=(ui.bi+1)%S.length;newBuild()});
-
-// ---- cartes ----
-function allCards(){
- const c=[];
- L.forEach(l=>{l.b.forEach(b=>{
-  if(b.rows&&b.h.length===2)b.rows.forEach(r=>{const a=r.find(Array.isArray),f=r.find(x=>!Array.isArray(x));if(a&&f&&!/^\d+$/.test(f))c.push({k:a[0],ar:a[0],lat:a[1],fr:f,d:l.id})});
-  if(b.rows&&b.h.length===2&&l.id==='nombres')b.rows.forEach(r=>c.push({k:r[1][0],ar:r[1][0],lat:r[1][1],fr:r[0],d:l.id}));
-  if(b.ex)b.ex.forEach(e=>c.push({k:e[0],ar:e[0],lat:e[1],fr:e[2],d:l.id}));
- })});
- st.mine.forEach(m=>c.push({k:m.ar,ar:m.ar,lat:m.lat,fr:m.fr,d:'mine'}));
- const seen=new Set();return c.filter(x=>!seen.has(x.k)&&seen.add(x.k));
-}
-let cq=[],cur=null;
-function deckChips(){
- const decks=[['all','Tout'],...L.map(l=>[l.id,l.t]),['mine','Mes phrases']];
- $('deckChips').innerHTML=decks.map(d=>`<button class="chip" data-deck="${d[0]}" aria-pressed="${d[0]===ui.deck}">${esc(d[1])}</button>`).join('');
-}
-function buildQueue(){
- const all=allCards().filter(c=>ui.deck==='all'||c.d===ui.deck),t=today();
- const due=all.filter(c=>!st.cards[c.k]||st.cards[c.k].due<=t);
- $('cDue').textContent=due.length;$('cKnown').textContent=all.filter(c=>st.cards[c.k]&&st.cards[c.k].box>=3).length;$('cTot').textContent=all.length;
- cq=shuf(due);showCard();
-}
-function showCard(){
- cur=cq.shift()||null;
- $('cShow').hidden=!cur;$('cGood').hidden=true;$('cBad').hidden=true;
- if(!cur){$('flash').innerHTML='<div><div class="back">Rien à revoir pour l\'instant.</div><p>Revenez demain, ou choisissez un autre paquet.</p></div>';return}
- const fr2ar=$('optDir').checked;
- $('flash').innerHTML=fr2ar?`<div><div class="back">${esc(cur.fr)}</div></div>`:`<div>${arw(cur.ar,cur.lat)}</div>`;
-}
-$('cShow').addEventListener('click',()=>{
- if(!cur)return;
- $('flash').innerHTML=`<div>${arw(cur.ar,cur.lat)}<div class="back">${esc(cur.fr)}</div><div style="margin-top:10px">${sayBtn(cur.ar)}</div></div>`;
- $('cShow').hidden=true;$('cGood').hidden=false;$('cBad').hidden=false;
-});
-function rate(ok){
- const c=st.cards[cur.k]||{box:0};
- c.box=ok?Math.min(c.box+1,5):0;c.due=ok?addDays([1,2,4,8,16,30][c.box]):today();
- st.cards[cur.k]=c;save();
- if(!ok)cq.splice(Math.min(3,cq.length),0,cur);
- $('cKnown').textContent=allCards().filter(x=>(ui.deck==='all'||x.d===ui.deck)&&st.cards[x.k]&&st.cards[x.k].box>=3).length;
- $('cDue').textContent=cq.length;
- showCard();
-}
-$('cGood').addEventListener('click',()=>rate(true));
-$('cBad').addEventListener('click',()=>rate(false));
-$('optDir').addEventListener('change',showCard);
-$('deckChips').addEventListener('click',e=>{const b=e.target.closest('[data-deck]');if(b){ui.deck=b.dataset.deck;deckChips();buildQueue()}});
-
-// ---- prof ----
-let sample=null,mode='tr',busy=null;
-const PH={tr:"Ex. : Je voudrais deux kilos de tomates, s'il vous plaît.",fix:'Ex. : أَنَا بْغِيتْ كَنْمْشِي لْلسُّوقْ',ask:'Ex. : Quelle est la différence entre بْغِيتْ et كَنْبْغِي ?'};
-$('profModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;[...$('profModes').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('profIn').placeholder=PH[mode];$('profIn').dir=mode==='fix'?'auto':'auto'});
-const RULES=`Tu es un professeur de darija marocain (parler courant de Rabat-Casablanca) pour un adulte francophone de niveau débutant. Il lit l'arabe avec les harakat mais ne sait pas encore construire des phrases. Écris TOUJOURS le darija (jamais l'arabe standard) en lettres arabes avec harakat selon cette convention : soukoun (ـْ) sur les consonnes sans voyelle, y compris en début de mot (ex. كْتَبْ، نْتَا) ; fatha pour la voyelle brève e (ex. كَنَكْتَبْ) ; voyelles longues écrites avec ا و ي ; présent en كَـ ; futur en غَا ; négation مَا … شْ. Donne aussi la transcription latine courante (chiffres 3 = ع, 7 = ح, gh, kh, sh). Explications en français simple, courtes, en citant la règle de grammaire.`;
-$('profGo').addEventListener('click',async()=>{
- const txt=$('profIn').value.trim();if(!txt||!sample)return;
- if(busy)busy.abort();busy=new AbortController();
- const res=$('profRes');res.innerHTML='';$('profState').textContent='Le prof réfléchit…';$('profGo').disabled=true;
- try{
-  if(mode==='ask'){
-   const p=document.createElement('div');p.className='plain';res.append(p);
-   const r=await sample(`${RULES}\nRéponds à cette question d'élève, avec 2 à 4 exemples (darija avec harakat, transcription, traduction). Pas de markdown : texte simple avec des retours à la ligne.\n\nQuestion : ${txt}`,{signal:busy.signal,cache:false,onText:({text})=>{p.textContent=text}});
-   p.textContent=r.text;
-  }else{
-   const ask=mode==='tr'?`Traduis en darija cette phrase française : « ${txt} »`:`Voici une phrase écrite par l'élève en darija (lettres arabes ou latines) : « ${txt} ». Corrige-la. Dans "correction", dis en français ce qui était juste et ce qui ne l'était pas, et pourquoi. Si elle était déjà correcte, dis-le.`;
-   const j=await sample.json(`${RULES}\n${ask}\nRéponds uniquement en JSON : {"darija":"phrase complète en lettres arabes avec harakat","latin":"transcription","francais":"traduction française","mots":[{"ar":"mot darija avec harakat","fr":"sens du mot ou rôle grammatical, très court"}],"explication":"2 à 4 phrases en français sur la construction (temps, personne, ordre des mots)","correction":"seulement pour une correction, sinon chaîne vide"}`,{signal:busy.signal});
-   showProf(j);
-  }
-  $('profState').textContent='';
- }catch(err){
-  if(err&&err.code==='not_granted'){$('profOff').hidden=false;$('profState').textContent=''}
-  else if(err&&err.name!=='AbortError')$('profState').textContent=err&&err.code==='rate_limited'?'Trop de demandes, réessayez dans un moment.':'La réponse n\'a pas pu arriver. Réessayez.';
- }finally{$('profGo').disabled=false}
-});
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function showProf(j){
- const res=$('profRes');res.innerHTML='';if(!j||!j.darija){res.textContent='Réponse incomplète, réessayez.';return}
- if(j.correction){const t=el('div','tip');t.append(el('strong',null,'Correction : '),document.createTextNode(String(j.correction)));res.append(t)}
- const box=el('div','exi');const l=el('div');const a=el('div','ar',String(j.darija));a.lang='ar';l.append(a,el('div','lat',String(j.latin||'')));box.append(l);
- const sb=el('button','say');sb.innerHTML=SPK;sb.setAttribute('aria-label','Écouter');sb.dataset.say=String(j.darija);sb.hidden=!tts;box.append(sb);
- box.append(el('div','fr',String(j.francais||'')));res.append(box);
- if(Array.isArray(j.mots)&&j.mots.length){res.append(el('h3',null,'Mot à mot'));const w=el('div','words');j.mots.forEach(m=>{const d=el('div','word');const x=el('div','ar',String(m.ar||''));x.lang='ar';d.append(x,el('div','fr',String(m.fr||'')));w.append(d)});res.append(w)}
- if(j.explication)res.append(el('p',null,String(j.explication)));
- const add=el('button','btn alt','Garder dans mes phrases');
- add.addEventListener('click',()=>{if(!st.mine.some(m=>m.ar===j.darija)){st.mine.unshift({ar:String(j.darija),lat:String(j.latin||''),fr:String(j.francais||'')});st.mine=st.mine.slice(0,300);save();renderMine()}add.textContent='Gardée';add.disabled=true});
- res.append(add);
-}
-function renderMine(){
- const m=$('mine');m.innerHTML='';
- if(!st.mine.length){m.append(el('p','note','Aucune phrase pour l\'instant. Demandez une traduction au prof, puis « Garder dans mes phrases ».'));return}
- st.mine.forEach((x,i)=>{const d=el('div','exi');const l=el('div');const a=el('div','ar',x.ar);a.lang='ar';l.append(a,el('div','lat',x.lat));d.append(l);const r=el('button','x','Retirer');r.addEventListener('click',()=>{st.mine.splice(i,1);save();renderMine()});d.append(r,el('div','fr',x.fr));m.append(d)});
-}
-
-// ---- suivi du temps ----
-const dkey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-const dayN=k=>{const d=new Date();d.setDate(d.getDate()-k);return d};
-const mins=k=>Math.floor((st.time[k]||0)/60);
-function streak(){
- const g=st.goal*60;let n=0,i=(st.time[dkey(dayN(0))]||0)>=g?0:1;
- for(;;i++){if((st.time[dkey(dayN(i))]||0)>=g)n++;else break}
- return n;
-}
-function best(){
- const ks=Object.keys(st.time).map(Number).sort();let b=0,c=0,prev=null;
- for(const k of ks){const ok=st.time[k]>=st.goal*60;if(!ok){c=0;prev=k;continue}
-  const y=String(k),d=new Date(+y.slice(0,4),+y.slice(4,6)-1,+y.slice(6));d.setDate(d.getDate()-1);
-  c=(prev===dkey(d)&&c>0)?c+1:1;b=Math.max(b,c);prev=k}
- return b;
-}
-const JR=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-function renderTime(){
- const t=mins(today()),g=st.goal,pc=Math.min(100,t/g*100),sk=streak();
- $('hMin').textContent=t;$('hGoal').textContent=g;$('hStreak').textContent=sk;$('hBar').style.width=pc+'%';
- if($('v-suivi').hidden)return;
- $('sToday').textContent=t+' min';$('sBar').style.width=pc+'%';$('sBar').classList.toggle('full',t>=g);
- $('sLeft').textContent=t>=g?'Objectif atteint, bravo !':`Encore ${g-t} min pour l'objectif`;
- $('sStreak').textContent=sk+(sk>1?' jours':' jour');
- const b=best();$('sBest').textContent=b?`Record : ${b} jour${b>1?'s':''}`:'Atteignez l\'objectif pour commencer une série';
- let w=0;for(let i=0;i<7;i++)w+=mins(dkey(dayN(i)));
- $('sWeek').textContent=w+' min';$('sAvg').textContent=`soit ${Math.round(w/7)} min par jour en moyenne`;
- const days=[...Array(7)].map((_,i)=>dayN(6-i)),vals=days.map(d=>mins(dkey(d))),top=Math.max(g*1.3,...vals);
- $('sChart').innerHTML=`<div class="goal" style="bottom:calc(${g/top} * (100% - 84px) + 22px)"><span>objectif ${g} min</span></div>`+days.map((d,i)=>`<div class="day ${i===6?'today':''}"><em>${vals[i]||''}</em><i class="${vals[i]>=g?'ok':''}" style="height:calc(${vals[i]/top} * (100% - 64px))"></i><small>${i===6?'auj.':JR[d.getDay()]}</small></div>`).join('');
- $('goalChips').innerHTML=[10,15,20,30,45].map(m=>`<button class="chip" data-goal="${m}" aria-pressed="${m===g}">${m} min</button>`).join('');
-}
-$('goalChips').addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(b){st.goal=+b.dataset.goal;save();renderTime()}});
-$('hToday').addEventListener('click',()=>tab('suivi'));
-let lastAct=Date.now(),tick=Date.now(),unsaved=0;
-for(const ev of ['pointerdown','keydown','scroll','touchstart'])addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true});
-function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4000)}
-setInterval(()=>{
- const now=Date.now(),dt=Math.min(10,(now-tick)/1000);tick=now;
- if(document.visibilityState!=='visible'||now-lastAct>120000)return;
- const k=today(),before=st.time[k]||0;st.time[k]=before+dt;unsaved+=dt;
- if(before<st.goal*60&&st.time[k]>=st.goal*60)toast(`Objectif du jour atteint : ${st.goal} min ! ${streak()} jour${streak()>1?'s':''} d'affilée.`);
- if(unsaved>=30){unsaved=0;save()}
- renderTime();
-},5000);
-addEventListener('visibilitychange',()=>{tick=Date.now();if(document.visibilityState==='hidden'){unsaved=0;save()}});
-
-// ---- général ----
-function speak(t){
- if(tts&&tts.speak){tts.speak(t,{language:'ar'}).catch(()=>{});return}
- try{const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/^ar-MA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:'ar';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
-}
-function hasArVoice(){try{return speechSynthesis.getVoices().some(v=>/^ar/i.test(v.lang))}catch(e){return false}}
-function webVoice(){if(!tts&&hasArVoice()){tts={web:true};document.querySelectorAll('.say').forEach(b=>b.hidden=false)}}
-try{webVoice();speechSynthesis.addEventListener('voiceschanged',webVoice)}catch(e){}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
-function tab(t){
- ui.tab=t;
- document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- ['cours','conj','build','cards','prof','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
- if(t==='cards')buildQueue();
- if(t==='suivi')renderTime();
-}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)});
-$('optLat').addEventListener('change',e=>{st.lat=e.target.checked;document.body.classList.toggle('nolat',!st.lat);save()});
-$('optFr').addEventListener('change',e=>document.body.classList.toggle('hidefr',e.target.checked));
-function rerender(){prog();renderTime();renderLesson();verbChips();renderConj();newDrill();newBuild();deckChips();if(ui.tab==='cards')buildQueue();renderMine();$('optLat').checked=st.lat!==false;document.body.classList.toggle('nolat',st.lat===false)}
-
-function start(d){
- if(d&&d.ui)ui={...ui,...d.ui};
- rerender();tab(ui.tab);
- window.claude?.hot?.snapshot?.(()=>({ui}));
-}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-
-// capacités
-(async()=>{
- if(!IN_CLAUDE){$('profOff').hidden=false;$('profGo').disabled=true;if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});return}
- claude.use('tts').then(t=>{if(t){tts=t;document.querySelectorAll('.say').forEach(b=>b.hidden=false)}}).catch(()=>{});
- claude.use('sample').then(s=>{sample=s;if(!s){$('profOff').hidden=false;$('profGo').disabled=true}}).catch(()=>{});
- try{
-  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
-  if(!d||!u)return;
-  const id=await u.id();if(!id)return;
-  db=d;const ref=db.doc('data/users/'+id+'/progress');
-  const snap=await ref.get();
-  if(snap.exists){const r=snap.data();st={...st,done:{...r.done,...st.done},cards:{...r.cards,...st.cards},mine:r.mine&&r.mine.length>=st.mine.length?[...r.mine]:st.mine,lat:r.lat!==false,goal:st.goal!==20?st.goal:(r.goal||20),time:(()=>{const m={...(r.time||{})};for(const k in st.time)m[k]=Math.max(m[k]||0,st.time[k]);return m})()};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rerender();tab(ui.tab)}
-  docRef=ref;
- }catch(e){}
-})();
-}
-</script>
+<script src="verbs.js"></script>
+<script src="units.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

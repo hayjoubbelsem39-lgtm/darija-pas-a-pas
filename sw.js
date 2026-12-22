@@ -3,16 +3,14 @@
 // Stratégie : on essaie d'abord internet (pour avoir la dernière version),
 // et si ça ne marche pas, on utilise la copie enregistrée.
 
-const CACHE = "darija-v3";
-const FICHIERS = ["./", "index.html", "manifest.json", "icone-192.png", "icone-512.png", "icone-512-maskable.png"];
+const CACHE = "darija-v4";
+const FICHIERS = ["./", "index.html", "style.css", "verbs.js", "units.js", "app.js", "manifest.json", "icone-192.png", "icone-512.png", "icone-512-maskable.png"];
 
-// Installation : on enregistre les fichiers de l'appli
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)));
   self.skipWaiting();
 });
 
-// Activation : on supprime les anciennes copies
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((cles) =>
@@ -21,7 +19,6 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// Chaque demande de fichier : internet d'abord, sinon la copie
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(
