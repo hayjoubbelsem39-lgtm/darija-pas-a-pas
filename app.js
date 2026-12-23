@@ -660,7 +660,10 @@ function tab(t){
  showSay();
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)};
-function renderAll(){renderHead();renderPath();if(ui.tab==='rev'){renderRevHero();renderEcoute();buildQueue()}if(ui.tab==='suivi')renderSuivi();document.body.classList.toggle('nolat',st.lat===false);showSay()}
+// envoi du pourcentage du parcours à l'appli « Mes objectifs », seulement quand elle affiche celle-ci
+let pont=null;
+function envoi(){if(pont&&pont.emit&&docRef)try{pont.emit({objectifs:{darija:FL.filter((f,i)=>isDone(i)).length/FL.length*100}})}catch(e){}}
+function renderAll(){envoi();renderHead();renderPath();if(ui.tab==='rev'){renderRevHero();renderEcoute();buildQueue()}if(ui.tab==='suivi')renderSuivi();document.body.classList.toggle('nolat',st.lat===false);showSay()}
 function start(d){
  if(d&&d.ui)ui={...ui,...d.ui};
  renderAll();verbChips();renderConj();newDrill();renderMine();tab(ui.tab);checkBadges();
@@ -673,6 +676,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 (async()=>{
  if(!IN_CLAUDE){$('profOff').hidden=false;$('profGo').disabled=true;if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});return}
  claude.use('tts').then(t=>{if(t){tts=t;showSay()}}).catch(()=>{});
+ claude.use('embed').then(e=>{pont=e;envoi()}).catch(()=>{});
  claude.use('sample').then(s=>{sample=s;if(!s){$('profOff').hidden=false;$('profGo').disabled=true}}).catch(()=>{});
  try{
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
@@ -687,7 +691,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
    try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
    if(!ses)renderAll();
   }
-  docRef=ref;save();
+  docRef=ref;save();envoi();
  }catch(e){}
 })();
 }
