@@ -38,15 +38,33 @@ function save(){
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 
+// ═════════ enregistrements (sur le téléphone) ═════════
+const AUD={db:null,keys:new Set()};
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('darija-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idbReq(mode,fn){return new Promise((res,rej)=>{if(!AUD.db){rej(new Error('no db'));return}const tx=AUD.db.transaction('a',mode),r=fn(tx.objectStore('a'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
+const audPut=(k,b)=>idbReq('readwrite',o=>o.put(b,k));
+const audGet=k=>idbReq('readonly',o=>o.get(k));
+const audDel=k=>idbReq('readwrite',o=>o.delete(k));
+let curAudio=null;
+async function playKey(k,rate=1){
+ let b;try{b=await audGet(k)}catch(e){}
+ if(!b){if(tts)speak(k,true);return}
+ if(curAudio){curAudio.pause();URL.revokeObjectURL(curAudio.src)}
+ const a=new Audio(URL.createObjectURL(b));a.playbackRate=rate;a.preservesPitch=true;curAudio=a;try{await a.play()}catch(e){}
+}
+const canSay=ar=>!!tts||AUD.keys.has(ar);
+
 // ═════════ voix et sons ═════════
 let tts=null;
-const sayBtn=ar=>`<button class="say" data-say="${esc(ar)}" aria-label="Écouter" ${tts?'':'hidden'}>${IC.spk}</button>`;
+const sayBtn=ar=>`<button class="say" data-say="${esc(ar)}" aria-label="Écouter" ${canSay(ar)?'':'hidden'}>${IC.spk}</button>`;
 const arw=(a,l,tag='div')=>`<${tag} class="ar" lang="ar">${esc(a)}</${tag}>${l?`<div class="lat">${esc(l)}</div>`:''}`;
-function speak(t){
- if(tts&&tts.speak){tts.speak(t,{language:'ar'}).catch(()=>{});return}
+function speak(t,noRec){
+ if(!noRec&&AUD.keys.has(t)){playKey(t);return}
+ if(!tts)return;
+ if(tts.speak){tts.speak(t,{language:'ar'}).catch(()=>{});return}
  try{const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/^ar-MA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:'ar';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
-function showSay(){document.querySelectorAll('.say').forEach(b=>b.hidden=!tts)}
+function showSay(){document.querySelectorAll('.say').forEach(b=>b.hidden=!canSay(b.dataset.say))}
 function webVoice(){try{if(!tts&&speechSynthesis.getVoices().some(v=>/^ar/i.test(v.lang))){tts={web:true};showSay()}}catch(e){}}
 try{webVoice();speechSynthesis.addEventListener('voiceschanged',webVoice)}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
@@ -237,9 +255,9 @@ function buildSession(ui,k){
   q.push(exRule(pick(u.q)));
   shuf(prevV).slice(0,2).forEach(x=>q.push(exPick(x,'fr2ar',prevV)));
   if(V.length>=4)q.push({t:'pairs',items:shuf(V).slice(0,4)});
-  return shuf(q);
+  return addListen(shuf(q),V.concat(Sx),2);
  }
- return q;
+ return k==='lecon'?q:addListen(q,k==='mots'?V:Sx.concat(V),2);
 }
 function reviewSession(){
  const us=learnedUnits();if(!us.length)return null;
@@ -251,7 +269,7 @@ function reviewSession(){
  if(Sx.length){const f=exFill(pick(Sx),Sx);if(f)q.push(f)}
  if(V.length>=4)q.push({t:'pairs',items:shuf(V).slice(0,5)});
  const vu=us.filter(u=>u.verbs);if(vu.length)q.push(exConj(pick(vu)));
- return shuf(q);
+ return addListen(shuf(q),V.concat(Sx),3);
 }
 
 // ═════════ séance ═════════
@@ -262,7 +280,7 @@ function startSession(q,meta){
  ses={q,i:0,mist:0,combo:0,right:0,meta,t0:Date.now()};
  $('ses').hidden=false;document.body.classList.add('noscroll');renderEx();
 }
-function closeSession(){$('ses').hidden=true;document.body.classList.remove('noscroll');ses=null;renderAll();if(ui.tab==='path')scrollToCur()}
+function closeSession(){if(curAudio)curAudio.pause();$('ses').hidden=true;document.body.classList.remove('noscroll');ses=null;renderAll();if(ui.tab==='path')scrollToCur()}
 $('sesX').onclick=()=>{
  if(!ses||ses.done||ses.meta.readOnly||ses.i===0){closeSession();return}
  const f=$('sesFoot');f.className='ses-foot';f.innerHTML=`<div><span class="fbt" style="font-size:17px">Quitter ? Cette étape ne sera pas enregistrée.</span><div class="confirm"><button class="btn alt" id="stay">Continuer l'étape</button><button class="btn" id="quit">Quitter</button></div></div>`;
@@ -290,9 +308,9 @@ function answer(ok,ex){
  setBar();
  const it=ex.item||{},f=$('sesFoot');f.className='ses-foot '+(ok?'ok':'ko');
  const pr=pick(PRAISE);
- f.innerHTML=`<div><div>${ok?`<div class="fbt">${esc(pr[1])} <span class="ar" lang="ar" style="font-size:22px">${pr[0]}</span></div>`:`<div class="fbt">La bonne réponse :</div>`}${(!ok||ex.t==='build'||ex.t==='fill')&&it.ar?`<div class="fbans">${arw(it.ar,it.lat)}${it.fr?`<div>${esc(it.fr)}</div>`:''}</div>`:''}</div><button class="btn" id="cont">Continuer</button></div>`;
+ f.innerHTML=`<div><div>${ok?`<div class="fbt">${esc(pr[1])} <span class="ar" lang="ar" style="font-size:22px">${pr[0]}</span></div>`:`<div class="fbt">La bonne réponse :</div>`}${(!ok||ex.t==='build'||ex.t==='fill'||ex.t==='listen')&&it.ar?`<div class="fbans">${arw(it.ar,it.lat)}${it.fr?`<div>${esc(it.fr)}</div>`:''}</div>`:''}</div><button class="btn" id="cont">Continuer</button></div>`;
  $('cont').onclick=next;$('cont').focus();
- if(tts&&it.ar&&(ex.t==='build'||ex.t==='fill'||ex.dir==='fr2ar'||ex.t==='conj'))speak(it.ar);
+ if(it.ar&&canSay(it.ar)&&!ex.listen&&ex.t!=='listen'&&(ex.t==='build'||ex.t==='fill'||ex.dir==='fr2ar'||ex.t==='conj'))speak(it.ar);
 }
 function rateCard(k,ok,strong){
  const c=st.cards[k];
@@ -339,7 +357,7 @@ R.pick=(ex,b)=>{
  b.innerHTML=ex.dir==='fr2ar'?`<div class="qt">Comment dit-on « ${esc(it.fr)} » ?</div>${choicesHtml(ex,'ar')}`
   :`<div class="qt">Que veut dire :</div><div class="prompt">${sayBtn(it.ar)}<div>${arw(it.ar,it.lat)}</div></div>${choicesHtml(ex,'fr')}`;
  bindChoices(ex,b);
- if(ex.dir==='ar2fr'&&tts)speak(it.ar);
+ if(ex.dir==='ar2fr'&&canSay(it.ar))speak(it.ar);
 };
 R.rule=(ex,b)=>{b.innerHTML=`<div class="qt">${esc(ex.q)}</div>${choicesHtml(ex,'ar')}`;bindChoices(ex,b)};
 R.conj=(ex,b)=>{
@@ -353,7 +371,7 @@ R.fill=(ex,b)=>{
 };
 R.build=(ex,b)=>{
  ex.placed=[];
- b.innerHTML=`<div class="qt">Traduisez : « ${esc(ex.s.fr)} »</div><div class="slot" id="bSlot" aria-label="Votre phrase"></div><div class="pool" id="bPool"></div>`;
+ b.innerHTML=`${ex.listen?`<div class="qt">Écoutez et reconstruisez la phrase</div>${playBox(ex.s.ar)}`:`<div class="qt">Traduisez : « ${esc(ex.s.fr)} »</div>`}<div class="slot" id="bSlot" aria-label="Votre phrase"></div><div class="pool" id="bPool"></div>`;
  const draw=()=>{
   $('bSlot').innerHTML=ex.placed.map((t,j)=>`<button class="tile" data-p="${j}">${arw(ex.tiles[t][0],ex.tiles[t][1],'span')}</button>`).join('');
   $('bPool').innerHTML=ex.tiles.map((t,j)=>`<button class="tile ${ex.placed.includes(j)?'used':''}" data-t="${j}">${arw(t[0],t[1],'span')}</button>`).join('');
@@ -361,6 +379,7 @@ R.build=(ex,b)=>{
  draw();
  $('bPool').onclick=e=>{const t=e.target.closest('[data-t]');if(!t||ses.answered||ex.placed.includes(+t.dataset.t))return;ex.placed.push(+t.dataset.t);draw()};
  $('bSlot').onclick=e=>{const t=e.target.closest('[data-p]');if(!t||ses.answered)return;ex.placed.splice(+t.dataset.p,1);draw()};
+ if(ex.listen)playKey(ex.s.ar);
 };
 function checkBuild(ex){
  if(!ex.placed.length){toast('Touchez des mots pour construire la phrase.');return}
@@ -372,7 +391,7 @@ R.pairs=(ex,b)=>{
  b.querySelectorAll('.choice').forEach(btn=>btn.onclick=()=>{
   if(btn.classList.contains('gone')||ses.answered)return;
   const side=btn.dataset.l!==undefined?'l':'r';
-  if(!sel||sel.side===side){if(sel)sel.btn.classList.remove('sel');sel={side,btn,k:btn.dataset[side]};btn.classList.add('sel');if(side==='l'&&tts)speak(sel.k);return}
+  if(!sel||sel.side===side){if(sel)sel.btn.classList.remove('sel');sel={side,btn,k:btn.dataset[side]};btn.classList.add('sel');if(side==='l'&&canSay(sel.k))speak(sel.k);return}
   const ok=sel.k===btn.dataset[side];
   if(ok){[sel.btn,btn].forEach(x=>{x.classList.remove('sel');x.classList.add('good');setTimeout(()=>{x.classList.add('gone');x.disabled=true},250)});left--;tone('pop');
    if(left===0){const ok2=miss===0;setTimeout(()=>{if(!ok2){ses.answered=true;ses.mist+=0;ses.combo=0;const f=$('sesFoot');f.className='ses-foot ok';f.innerHTML=`<div><div class="fbt">Toutes les paires sont trouvées.</div><button class="btn" id="cont">Continuer</button></div>`;$('cont').onclick=next;$('cont').focus();setBar()}else answer(true,ex)},300)}}
@@ -436,7 +455,7 @@ $('drill').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;if(b.id==='dNext'){newDrill();return}
  if(b.dataset.d===undefined||dr.done)return;const ok=+b.dataset.d===dr.a;dr.done=true;drScore[1]++;if(ok)drScore[0]++;
  $('drill').querySelectorAll('[data-d]').forEach(x=>{x.disabled=true;if(+x.dataset.d===dr.a)x.classList.add('good')});if(!ok)b.classList.add('wrong');
- tone(ok?'ok':'ko');if(tts)speak(dr.item.ar);
+ tone(ok?'ok':'ko');if(canSay(dr.item.ar))speak(dr.item.ar);
 };
 
 // ═════════ prof ═════════
@@ -515,22 +534,139 @@ setInterval(()=>{
 },5000);
 addEventListener('visibilitychange',()=>{tick=Date.now();if(document.visibilityState==='hidden'){unsaved=0;save()}});
 
+// ═════════ écoute : exercices avec de vrais enregistrements ═════════
+function itemByAr(){const m=new Map();for(const x of allVocab().concat(allSents()))if(!m.has(x.ar))m.set(x.ar,x);return m}
+function exListen(it,pool){
+ if(it.w&&it.w.length>=2&&it.w.length<=6&&Math.random()<.5)return{...exBuild(it,pool.filter(p=>p.wa)),listen:true};
+ if(Math.random()<.5){const e=exPick(it,'ar2fr',pool);return{...e,t:'listen',m:'fr'}}
+ const e=exPick(it,'fr2ar',pool);return{...e,t:'listen',m:'ar'};
+}
+function addListen(q,items,n=2){
+ const rec=shuf(items.filter(x=>AUD.keys.has(x.ar))).slice(0,n);
+ if(!rec.length)return q;
+ const pool=items.concat(allVocab());
+ for(const it of rec){const e=exListen(it,pool);q.splice(1+rnd(q.length),0,e)}
+ return q;
+}
+function listenSession(){
+ const m=itemByAr(),items=[...AUD.keys].map(k=>m.get(k)).filter(Boolean);
+ if(items.length<4)return null;
+ return shuf(items).slice(0,10).map(it=>exListen(it,items.concat(allVocab())));
+}
+const playBox=k=>`<div class="listen"><button class="play" data-play="${esc(k)}" aria-label="Écouter">${IC.spk}</button><button class="slow" data-play="${esc(k)}" data-rate=".7" aria-label="Écouter lentement">Lentement</button></div>`;
+R.listen=(ex,b)=>{
+ const it=ex.item;
+ b.innerHTML=`<div class="qt">${ex.m==='fr'?'Écoutez : que veut dire cette phrase ?':'Écoutez : qu\'avez-vous entendu ?'}</div>${playBox(it.ar)}${choicesHtml(ex,ex.m==='fr'?'fr':'ar')}`;
+ bindChoices(ex,b);playKey(it.ar);
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)playKey(b.dataset.play,+(b.dataset.rate||1))});
+
+// ═════════ studio d'enregistrement ═════════
+let stu=null;
+function studioItems(u){const seen=new Set();return vocabOf(u).concat(sentsOf(u)).filter(x=>!seen.has(x.ar)&&seen.add(x.ar))}
+function openStudio(){
+ const ci=curIdx();stu={ui:ci>=0?FL[ci].ui:0,i:0,state:'idle',stream:null,rec:null};
+ const its=studioItems(U[stu.ui]);const f=its.findIndex(x=>!AUD.keys.has(x.ar));stu.i=f>=0?f:0;
+ $('studio').hidden=false;document.body.classList.add('noscroll');renderStudio();
+}
+function closeStudio(){
+ if(stu){try{stu.rec&&stu.rec.state!=='inactive'&&stu.rec.stop()}catch(e){}if(stu.stream)stu.stream.getTracks().forEach(t=>t.stop())}
+ stu=null;$('studio').hidden=true;document.body.classList.remove('noscroll');renderAll();
+}
+$('stuX').onclick=closeStudio;
+function renderStudio(){
+ const u=U[stu.ui],its=studioItems(u),it=its[stu.i],has=AUD.keys.has(it.ar),done=its.filter(x=>AUD.keys.has(x.ar)).length;
+ $('stuCount').textContent=`${AUD.keys.size} enregistrement${AUD.keys.size>1?'s':''}`;
+ const rec=stu.state==='rec';
+ $('stuBody').innerHTML=`
+ <details class="tip" ${AUD.keys.size?'':'open'}><summary><strong>Pour la personne qui enregistre</strong></summary>
+ <p class="ar" lang="ar" style="font-size:22px;line-height:1.8">عَافَاكْ، قْرَا كُلّْ كْلْمَة وْكُلّْ جُمْلَة بْالدَّارِجَة بْحَالْ مَا كَتْهْدَرْ عَادِي، مَاشِي بْالْفُصْحَى. بْرْكْ عْلَى « سَجّْلْ »، قْرَا، وْمْنْ بْعْدْ بْرْكْ عْلَى « حْبْسْ ». شُكْرًا!</p>
+ <p>Merci de lire chaque mot et chaque phrase en darija, comme vous parlez normalement, pas en arabe classique. Si l'écriture vous semble un peu étrange, dites-le simplement comme on le dit vraiment. Appuyez sur « Enregistrer », lisez, puis sur « Arrêter ». Un endroit calme, c'est mieux.</p></details>
+ <label class="note" for="stuUnit">Unité</label>
+ <select id="stuUnit" class="sel">${U.map((x,i)=>{const t=studioItems(x),d=t.filter(y=>AUD.keys.has(y.ar)).length;return`<option value="${i}" ${i===stu.ui?'selected':''}>${i+1}. ${esc(x.t)} (${d}/${t.length})</option>`}).join('')}</select>
+ <div class="stucard">
+  <p class="note">${stu.i+1} sur ${its.length} · ${done} enregistré${done>1?'s':''} dans cette unité</p>
+  <div class="ar stuar" lang="ar">${esc(it.ar)}</div><div class="lat">${esc(it.lat)}</div><div class="stufr">${esc(it.fr)}</div>
+  <div class="sturow">
+   <button class="recb ${rec?'on':''}" id="stuRec"><span class="dot"></span>${rec?'Arrêter':has?'Refaire':'Enregistrer'}</button>
+   ${has&&!rec?`<button class="btn alt" data-play="${esc(it.ar)}">${IC.spk} Écouter</button>`:''}
+  </div>
+  <p class="note" id="stuMsg">${rec?'Enregistrement en cours… <b id="stuT">0</b> s':has?'Enregistré. Vous pouvez écouter, refaire ou passer au suivant.':''}</p>
+  <div class="row" style="justify-content:space-between">
+   <button class="btn alt" id="stuPrev" ${stu.i?'':'disabled'}>Précédent</button>
+   <button class="btn" id="stuNext">${stu.i<its.length-1?'Suivant':'Unité suivante'}</button>
+  </div>
+  <div class="row" style="margin-top:12px;justify-content:center">
+   <label class="linkb">Importer un fichier audio<input type="file" accept="audio/*" id="stuFile" hidden></label>
+   ${has&&!rec?'<button class="linkb" id="stuDel">Supprimer</button>':''}
+  </div>
+ </div>
+ <h3>Dans cette unité</h3>
+ <div class="stulist">${its.map((x,i)=>`<button class="${i===stu.i?'cur':''}" data-si="${i}"><span class="ck ${AUD.keys.has(x.ar)?'on':''}">${AUD.keys.has(x.ar)?'✓':''}</span><span class="ar" lang="ar">${esc(x.ar)}</span><span class="note">${esc(x.fr)}</span></button>`).join('')}</div>
+ <div class="card2" style="margin-top:22px"><h3 style="margin-top:0">Sauvegarde</h3>
+ <p class="note">Les enregistrements sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (un fichier que vous pouvez garder ou envoyer), pour ne pas les perdre si vous changez de téléphone.</p>
+ <div class="row"><button class="btn alt" id="stuExp" ${AUD.keys.size?'':'disabled'}>Sauvegarder dans un fichier</button><label class="btn alt">Restaurer une sauvegarde<input type="file" accept=".json,application/json" id="stuImp" hidden></label></div>
+ <p class="note" id="stuBk"></p></div>`;
+ $('stuUnit').onchange=e=>{stopRec();stu.ui=+e.target.value;stu.i=0;renderStudio()};
+ $('stuRec').onclick=()=>stu.state==='rec'?stopRec():startRec(it.ar);
+ $('stuPrev').onclick=()=>{stopRec();stu.i--;renderStudio()};
+ $('stuNext').onclick=()=>{stopRec();if(stu.i<its.length-1)stu.i++;else{stu.ui=(stu.ui+1)%U.length;stu.i=0}renderStudio();$('stuBody').scrollTop=0};
+ $('stuBody').querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{stopRec();stu.i=+b.dataset.si;renderStudio();$('stuBody').scrollTop=0});
+ $('stuFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;await audPut(it.ar,f);AUD.keys.add(it.ar);toast('Fichier ajouté.');renderStudio()};
+ const del=$('stuDel');if(del)del.onclick=async()=>{await audDel(it.ar);AUD.keys.delete(it.ar);renderStudio()};
+ $('stuExp').onclick=exportAud;
+ $('stuImp').onchange=e=>{const f=e.target.files[0];if(f)importAud(f)};
+}
+async function startRec(key){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('stuMsg').textContent="Ce navigateur ne permet pas d'enregistrer. Ouvrez l'appli installée sur le téléphone, ou importez un fichier audio.";return}
+ try{stu.stream=stu.stream||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(e){$('stuMsg').textContent=IN_CLAUDE?"Le micro n'est pas disponible dans la version claude.ai. Utilisez l'appli installée sur votre téléphone.":"Le micro a été refusé. Autorisez le micro pour cette appli dans les réglages du téléphone, puis réessayez.";return}
+ const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+ const r=new MediaRecorder(stu.stream,mt?{mimeType:mt}:undefined),ch=[];
+ r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ r.onstop=async()=>{clearInterval(stu.tm);const blob=new Blob(ch,{type:r.mimeType||mt||'audio/webm'});if(blob.size>1500){await audPut(key,blob);AUD.keys.add(key)}if(!stu)return;stu.state='idle';renderStudio();if(AUD.keys.has(key))playKey(key)};
+ r.start();stu.rec=r;stu.state='rec';stu.t0=Date.now();renderStudio();
+ stu.tm=setInterval(()=>{const s=Math.round((Date.now()-stu.t0)/1000);const t=$('stuT');if(t)t.textContent=s;if(s>=20)stopRec()},250);
+}
+function stopRec(){if(stu&&stu.rec&&stu.rec.state==='recording'){stu.rec.stop()}}
+const b2a=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.readAsDataURL(b)});
+async function exportAud(){
+ const items=[];for(const k of AUD.keys){const b=await audGet(k);if(b)items.push({k,t:b.type,d:await b2a(b)})}
+ const blob=new Blob([JSON.stringify({app:'darija',v:1,items})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='darija-enregistrements.json';document.body.append(a);a.click();a.remove();
+ $('stuBk').textContent=`Sauvegarde de ${items.length} enregistrement${items.length>1?'s':''} créée. Gardez ce fichier précieusement.`;
+}
+async function importAud(file){
+ try{const j=JSON.parse(await file.text());if(j.app!=='darija'||!Array.isArray(j.items))throw 0;let n=0;
+  for(const it of j.items){if(typeof it.k!=='string'||typeof it.d!=='string')continue;const bin=atob(it.d),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);await audPut(it.k,new Blob([u8],{type:String(it.t||'audio/mp4')}));AUD.keys.add(it.k);n++}
+  toast(`${n} enregistrement${n>1?'s':''} restauré${n>1?'s':''}.`);renderStudio();
+ }catch(e){toast("Ce fichier n'est pas une sauvegarde de l'appli.")}
+}
+function renderEcoute(){
+ const n=AUD.keys.size;
+ $('ecoute').innerHTML=`<h2>Écoute</h2><p class="note">${n?`${n} mot${n>1?'s':''} et phrase${n>1?'s':''} enregistré${n>1?'s':''} avec une vraie voix. Les exercices d'écoute apparaissent aussi dans le parcours, pour ce qui est enregistré.`:"Faites enregistrer les mots et les phrases par quelqu'un qui parle darija : vous pourrez ensuite vous entraîner à les comprendre à l'oreille, en répondant par écrit."}</p>
+ <div class="row"><button class="btn" id="lisGo" ${n>=4?'':'disabled'}>S'entraîner à l'écoute</button><button class="btn alt" id="stuOpen">Ouvrir le studio</button></div>${n&&n<4?'<p class="note">Encore quelques enregistrements (4 minimum) pour lancer l\'entraînement.</p>':''}`;
+ $('stuOpen').onclick=openStudio;
+ $('lisGo').onclick=()=>{const q=listenSession();if(q)startSession(q,{review:true})};
+}
+
 // ═════════ général ═════════
 function tab(t){
  ui.tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  ['path','rev','conj','prof','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
- if(t==='rev'){renderRevHero();buildQueue()}
+ if(t==='rev'){renderRevHero();renderEcoute();buildQueue()}
  if(t==='suivi')renderSuivi();
  if(t==='path')requestAnimationFrame(scrollToCur);
  showSay();
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)};
-function renderAll(){renderHead();renderPath();if(ui.tab==='rev'){renderRevHero();buildQueue()}if(ui.tab==='suivi')renderSuivi();document.body.classList.toggle('nolat',st.lat===false);showSay()}
+function renderAll(){renderHead();renderPath();if(ui.tab==='rev'){renderRevHero();renderEcoute();buildQueue()}if(ui.tab==='suivi')renderSuivi();document.body.classList.toggle('nolat',st.lat===false);showSay()}
 function start(d){
  if(d&&d.ui)ui={...ui,...d.ui};
  renderAll();verbChips();renderConj();newDrill();renderMine();tab(ui.tab);checkBadges();
  window.claude?.hot?.snapshot?.(()=>({ui}));
 }
+(async()=>{try{AUD.db=await idbOpen();const ks=await idbReq('readonly',o=>o.getAllKeys());(ks||[]).forEach(k=>AUD.keys.add(k));if(AUD.keys.size){showSay();if(ui.tab==='rev')renderEcoute()}}catch(e){}})();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
 // ═════════ capacités ═════════

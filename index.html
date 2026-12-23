@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Darija pas à pas</title>
-<meta name="claude:search" content="Application ludique pour apprendre le darija marocain pas à pas : un parcours de 24 unités qui se débloquent, avec leçons écrites en arabe avec harakat, exercices variés (choix, paires, phrases à construire, mots manquants, conjugaison), étoiles, points d'expérience, niveaux, badges et suivi du temps. Bleu majorelle et zellige, dans l'esprit d'une appli de langue gamifiée.">
+<meta name="claude:search" content="Application ludique pour apprendre le darija marocain pas à pas : un parcours de 24 unités qui se débloquent, avec leçons écrites en arabe avec harakat, exercices variés (choix, paires, phrases à construire, mots manquants, conjugaison, écoute avec de vrais enregistrements faits dans un studio intégré), étoiles, points d'expérience, niveaux, badges et suivi du temps. Bleu majorelle et zellige, dans l'esprit d'une appli de langue gamifiée.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2442c4">
 <link rel="apple-touch-icon" href="icone-192.png">
@@ -38,6 +38,7 @@
 
 <section id="v-rev" hidden>
 <div class="hero" id="revHero"></div>
+<div class="card2" id="ecoute"></div>
 <div class="card2"><h2>Cartes</h2><p class="note">Les mots et phrases des unités déjà commencées, plus vos phrases du Prof. Une carte bien sue revient plus tard, une carte ratée revient vite.</p>
 <div class="stat"><span>À revoir aujourd'hui <b id="cDue">0</b></span><span>Bien sues <b id="cKnown">0</b></span><span>Total <b id="cTot">0</b></span></div>
 <div class="flash" id="flash"></div>
@@ -100,6 +101,10 @@
 <div class="ses-top"><button class="x" id="sesX" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sbar"><i id="sesBar"></i></div><span class="combo" id="sesCombo"></span></div>
 <div class="ses-body" id="sesBody"></div>
 <div class="ses-foot" id="sesFoot"></div>
+</div>
+<div class="ses" id="studio" hidden role="dialog" aria-modal="true" aria-label="Studio d'enregistrement">
+<div class="ses-top"><button class="x" id="stuX" aria-label="Fermer le studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b style="flex:1;font-size:18px">Studio d'enregistrement</b><span class="note" id="stuCount"></span></div>
+<div class="ses-body" id="stuBody"></div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
