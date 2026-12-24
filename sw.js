@@ -3,8 +3,8 @@
 // Stratégie : on essaie d'abord internet (pour avoir la dernière version),
 // et si ça ne marche pas, on utilise la copie enregistrée.
 
-const CACHE = "darija-v8";
-const FICHIERS = ["./", "index.html", "style.css", "verbs.js", "units.js", "app.js", "manifest.json", "icone-192.png", "icone-512.png", "icone-512-maskable.png"];
+const CACHE = "darija-v9";
+const FICHIERS = ["./", "index.html", "style.css", "verbs.js", "units.js", "units2.js", "app.js", "manifest.json", "icone-192.png", "icone-512.png", "icone-512-maskable.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)));

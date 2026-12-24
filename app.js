@@ -96,6 +96,10 @@ function sentsOf(u){
 const allVocab=()=>U.flatMap(vocabOf);
 const allSents=()=>U.flatMap(sentsOf);
 const FL=U.flatMap((u,ui)=>STEPS.map((s,k)=>({ui,k,key:u.id+':'+s.k})));
+const TOTAL_STEPS=LEVELS.reduce((a,l)=>a+l.units,0)*4;
+const lvlOf=ui=>SECTIONS[U[ui].s].n;
+function lvlStats(n){const idx=FL.map((f,i)=>i).filter(i=>lvlOf(FL[i].ui)===n),dn=idx.filter(isDone).length;return{n,dn,tot:LEVELS[n].units*4,have:idx.length}}
+const globalPct=()=>FL.filter((f,i)=>isDone(i)).length/TOTAL_STEPS*100;
 const isDone=i=>(st.steps[FL[i].key]||0)>0;
 const unlocked=i=>i===0||isDone(i-1)||isDone(i);
 const curIdx=()=>{for(let i=0;i<FL.length;i++)if(unlocked(i)&&!isDone(i))return i;return -1};
@@ -133,6 +137,7 @@ const BADGES=[
  ['s1','Les verbes','Section 2 terminée',()=>sectDone(1),SECTIONS[1].c],
  ['s2','Faire des phrases','Section 3 terminée',()=>sectDone(2),SECTIONS[2].c],
  ['s3','Se débrouiller','Section 4 terminée : tout le parcours !',()=>sectDone(3),SECTIONS[3].c],
+ ['n1','Élémentaire','Niveau 2 terminé',()=>[4,5,6,7].every(sectDone),'#6a3fa0'],
  ['chrono15','Rapide comme l\'éclair','15 bonnes réponses au défi chrono',()=>st.chrono>=15,'#0f7680'],
  ['rev7','Fidèle','Faire la révision du jour',()=>!!st.revDay,'#2442c4']
 ];
@@ -161,6 +166,7 @@ function renderPath(){
  else h+=`<div class="hero">${MASCOT()}<div><b class="t">Parcours terminé, mabrouk !</b><p>Refaites les étapes pour gagner des étoiles, et révisez chaque jour.</p></div></div>`;
  let s=-1;
  U.forEach((u,uidx)=>{
+  if(uidx===0||lvlOf(uidx)!==lvlOf(uidx-1)){const L=lvlStats(lvlOf(uidx));h+=`<div class="lvl"><small>Niveau ${L.n+1}</small><b>${esc(LEVELS[L.n].t)}</b><p>${esc(LEVELS[L.n].d)}</p><div class="bar2"><i style="width:${L.dn/L.tot*100}%"></i></div><span>${Math.round(L.dn/L.tot*100)} % du niveau</span></div>`}
   if(u.s!==s){s=u.s;const us=U.map((x,i)=>i).filter(i=>U[i].s===s),tot=us.length*4,dn=FL.filter((f,i)=>us.includes(f.ui)&&isDone(i)).length;
    h+=`<div class="sect" style="background:${SECTIONS[s].c}"><b>Section ${s+1} · ${esc(SECTIONS[s].t)}</b><span>${dn} / ${tot} étapes</span></div>`}
   h+=`<div class="unit"><small>Unité ${uidx+1}</small><b>${esc(u.t)}</b>${st.steps[u.id+':lecon']?`<button class="rev" data-read="${uidx}">Revoir la leçon</button>`:''}</div><div class="nodes">`;
@@ -171,6 +177,8 @@ function renderPath(){
   });
   h+='</div>';
  });
+ const maxL=Math.max(...SECTIONS.map(x=>x.n));
+ for(let n=maxL+1;n<LEVELS.length;n++)h+=`<div class="lvl soon"><small>Niveau ${n+1} · bientôt</small><b>${esc(LEVELS[n].t)}</b><p>${esc(LEVELS[n].d)}</p></div>`;
  h+=`<button class="more" data-act="suivi">Mon suivi · conjugaison · studio · réglages</button>`;
  $('path').innerHTML=h;
 }
@@ -565,7 +573,7 @@ function renderSuivi(){
  const lv=level(st.xp);$('sLvl').textContent=lv.l;$('sLvlBar').style.width=(lv.cur/lv.need*100)+'%';$('sLvlTxt').textContent=`${st.xp} XP · encore ${lv.need-lv.cur} pour le niveau ${lv.l+1}`;
  const sk=streak(),b=best();$('sStreak').textContent=sk+(sk>1?' jours':' jour');$('sBest').textContent=b?`Record : ${b} jour${b>1?'s':''}`:'Atteignez l\'objectif du jour pour lancer une série';
  const t=mins(today()),g=st.goal;$('sToday').textContent=t+' min';$('sBar').style.width=Math.min(100,t/g*100)+'%';$('sBar').classList.toggle('full',t>=g);$('sLeft').textContent=t>=g?'Objectif atteint, bravo !':`Encore ${g-t} min pour l'objectif`;
- const dn=FL.filter((f,i)=>isDone(i)).length;$('sPath').textContent=Math.round(dn/FL.length*100)+' %';$('sPathBar').style.width=(dn/FL.length*100)+'%';$('sPathTxt').textContent=`${dn} étapes sur ${FL.length} · ${U.filter(u=>st.steps[u.id+':defi']).length} unités finies`;
+ const g2=globalPct(),ci2=curIdx(),cl=ci2>=0?lvlOf(FL[ci2].ui):LEVELS.length-1,L=lvlStats(cl);$('sPath').textContent=Math.round(g2)+' %';$('sPathBar').style.width=g2+'%';$('sPathTxt').innerHTML=`vers « bien parler » (4 niveaux)<br>Niveau ${cl+1} · ${esc(LEVELS[cl].t)} : ${Math.round(L.dn/L.tot*100)} %`;
  const days=[...Array(7)].map((_,i)=>dayN(6-i)),vals=days.map(d=>mins(dkey(d))),top=Math.max(g*1.3,...vals);
  $('sChart').innerHTML=`<div class="goal" style="bottom:calc(${g/top} * (100% - 84px) + 22px)"><span>objectif ${g} min</span></div>`+days.map((d,i)=>`<div class="day ${i===6?'today':''}"><em>${vals[i]||''}</em><i class="${vals[i]>=g?'ok':''}" style="height:calc(${vals[i]/top} * (100% - 64px))"></i><small>${i===6?'auj.':JR[d.getDay()]}</small></div>`).join('');
  $('goalChips').innerHTML=[10,15,20,30,45].map(m=>`<button class="chip" data-goal="${m}" aria-pressed="${m===g}">${m} min</button>`).join('');
@@ -717,7 +725,7 @@ function tab(t){
 $('back').onclick=()=>tab('path');
 // envoi du pourcentage du parcours à l'appli « Mes objectifs », seulement quand elle affiche celle-ci
 let pont=null;
-function envoi(){if(pont&&pont.emit&&docRef)try{pont.emit({objectifs:{darija:FL.filter((f,i)=>isDone(i)).length/FL.length*100}})}catch(e){}}
+function envoi(){if(pont&&pont.emit&&docRef)try{pont.emit({objectifs:{darija:globalPct()}})}catch(e){}}
 function renderAll(){envoi();renderHead();renderPath();if(ui.tab==='suivi'){renderSuivi();renderEcoute()}document.body.classList.toggle('nolat',st.lat===false);showSay()}
 function start(d){
  if(d&&d.ui)ui={...ui,...d.ui};

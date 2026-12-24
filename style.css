@@ -273,3 +273,12 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .sbar i.late{background:var(--bad)}
 .combo svg{width:18px;height:18px}
 .rec{font-size:20px;font-weight:800;color:var(--sun);margin:4px 0 12px}
+/* niveaux */
+.lvl{background:var(--ink);color:var(--bg);border-radius:24px;padding:20px 22px;margin:34px 0 18px;display:grid;gap:4px}
+.lvl small{font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sun);font-size:13px}
+.lvl b{font-size:26px;line-height:1.15}
+.lvl p{margin:2px 0 6px;opacity:.85}
+.lvl .bar2{background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.lvl .bar2 i{background:var(--sun)}
+.lvl span{font-size:14px;opacity:.85}
+.lvl.soon{background:var(--card);color:var(--mute);border:2px dashed var(--line)}
