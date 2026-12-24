@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Darija pas à pas</title>
-<meta name="claude:search" content="Application ludique pour apprendre le darija marocain pas à pas : un parcours de 24 unités qui se débloquent, avec leçons écrites en arabe avec harakat, exercices variés (choix, paires, phrases à construire, mots manquants, conjugaison, écoute avec de vrais enregistrements faits dans un studio intégré), étoiles, points d'expérience, niveaux, badges et suivi du temps. Bleu majorelle et zellige, dans l'esprit d'une appli de langue gamifiée.">
+<meta name="claude:search" content="Application ludique pour apprendre le darija marocain pas à pas : un parcours de 24 unités qui se débloquent, avec leçons écrites en arabe avec harakat, révision du jour sur l'accueil, défi chrono, exercices variés (choix piégeux, vrai ou faux, trouver l'erreur, écrire soi-même la réponse, paires, phrases à construire, mots manquants, conjugaison, écoute avec de vrais enregistrements faits dans un studio intégré), étoiles, points d'expérience, niveaux, badges et suivi du temps. Bleu majorelle et zellige, dans l'esprit d'une appli de langue gamifiée.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2442c4">
 <link rel="apple-touch-icon" href="icone-192.png">
@@ -25,57 +25,13 @@
 <button class="hs" id="hMinB" aria-label="Objectif du jour"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle id="hRing" cx="18" cy="18" r="15" fill="none" stroke="#e9a21a" stroke-width="5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/></svg><span id="hMin">0</span><small>min</small></button>
 </div>
 </div>
-<nav class="tabs" role="tablist">
-<button role="tab" data-tab="path" aria-selected="true">Parcours</button>
-<button role="tab" data-tab="rev" aria-selected="false">Révision</button>
-<button role="tab" data-tab="conj" aria-selected="false">Conjugaison</button>
-<button role="tab" data-tab="prof" aria-selected="false">Prof</button>
-<button role="tab" data-tab="suivi" aria-selected="false">Suivi</button>
-</nav>
+
 </header>
 <main>
 <section id="v-path"><div class="path" id="path"></div></section>
 
-<section id="v-rev" hidden>
-<div class="hero" id="revHero"></div>
-<div class="card2" id="ecoute"></div>
-<div class="card2"><h2>Cartes</h2><p class="note">Les mots et phrases des unités déjà commencées, plus vos phrases du Prof. Une carte bien sue revient plus tard, une carte ratée revient vite.</p>
-<div class="stat"><span>À revoir aujourd'hui <b id="cDue">0</b></span><span>Bien sues <b id="cKnown">0</b></span><span>Total <b id="cTot">0</b></span></div>
-<div class="flash" id="flash"></div>
-<div class="row" style="margin-top:16px;justify-content:center">
-<button class="btn alt" id="cShow">Voir la réponse</button>
-<button class="btn alt" id="cBad" hidden>À revoir</button>
-<button class="btn" id="cGood" hidden>Je savais</button>
-</div>
-<label class="set" style="justify-content:center;margin-top:10px"><input type="checkbox" id="optDir"> Sens français → darija</label>
-</div>
-</section>
-
-<section id="v-conj" hidden>
-<div class="card2"><h2>Conjugueur</h2><p class="note">Choisissez un verbe. Les verbes sont classés par famille : chaque famille se conjugue de la même façon.</p>
-<div class="chips" id="verbChips"></div>
-<label class="set"><input type="checkbox" id="optNeg"> Forme négative (مَا … شْ)</label>
-<div id="conjTable"></div></div>
-<div class="card2"><h2>Entraînement</h2><p class="note">Trouvez la bonne forme : il faut regarder la personne et le temps.</p><div id="drill"></div></div>
-</section>
-
-<section id="v-prof" hidden>
-<div class="card2"><h2>Votre prof de darija</h2>
-<p class="note">Écrivez une phrase en français pour l'avoir en darija, expliquée mot à mot. Ou écrivez votre propre phrase en darija pour la faire corriger. Ou posez une question de grammaire.</p>
-<div class="chips" id="profModes">
-<button class="chip" data-m="tr" aria-pressed="true">Traduire en darija</button>
-<button class="chip" data-m="fix" aria-pressed="false">Corriger ma phrase</button>
-<button class="chip" data-m="ask" aria-pressed="false">Question de grammaire</button>
-</div>
-<textarea id="profIn" placeholder="Ex. : Je voudrais deux kilos de tomates, s'il vous plaît."></textarea>
-<div class="row" style="margin-top:10px"><button class="btn" id="profGo">Demander</button><span class="note" id="profState"></span></div>
-<div class="res" id="profRes"></div>
-<p class="tip" id="profOff" hidden>Le prof utilise Claude : il ne marche que dans la version de l'appli ouverte sur claude.ai. <a href="https://claude.ai/artifact/5PRazMTqJYuWMRbRSMDARh">Ouvrir le prof sur claude.ai</a>.</p>
-</div>
-<div class="card2"><h2>Mes phrases</h2><p class="note">Les phrases que vous gardez ici arrivent aussi dans vos cartes de révision.</p><div class="mine" id="mine"></div></div>
-</section>
-
 <section id="v-suivi" hidden>
+<button class="back" id="back">← Retour au parcours</button>
 <div class="card2"><h2>Mon suivi</h2>
 <div class="kpis">
 <div><span class="note">Niveau</span><b id="sLvl">1</b><div class="bar2"><i id="sLvlBar"></i></div><span class="note" id="sLvlTxt"></span></div>
@@ -89,10 +45,15 @@
 <div class="chips" id="goalChips"></div>
 </div>
 <div class="card2"><h2>Badges</h2><p class="note" id="bCount"></p><div class="badges" id="badges"></div></div>
+<div class="card2" id="ecoute"></div>
+<div class="card2"><h2>Conjugaison</h2><p class="note">Choisissez un verbe. Les verbes sont classés par famille : chaque famille se conjugue de la même façon.</p>
+<div class="chips" id="verbChips"></div>
+<label class="set"><input type="checkbox" id="optNeg"> Forme négative (مَا … شْ)</label>
+<div id="conjTable"></div></div>
 <div class="card2"><h2>Réglages</h2>
 <label class="set"><input type="checkbox" id="optLat" checked> Afficher la transcription latine</label>
 <label class="set"><input type="checkbox" id="optSnd" checked> Sons des exercices</label>
-<p class="note">Le temps compte quand l'appli est ouverte et que vous l'utilisez ; après 2 minutes sans toucher l'écran, le compteur se met en pause. Le darija varie selon les régions : ce cours suit le parler courant de Rabat–Casablanca. La voix de lecture est une voix de synthèse, à prendre comme un repère.</p>
+<p class="note">Le temps compte quand l'appli est ouverte et que vous l'utilisez ; après 2 minutes sans toucher l'écran, le compteur se met en pause. Le darija varie selon les régions : ce cours suit le parler courant de Rabat–Casablanca.</p>
 </div>
 </section>
 </main>
