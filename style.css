@@ -330,3 +330,16 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .ubody .st4{width:100%}
 .usec{color:light-dark(var(--c),color-mix(in srgb,var(--c) 40%,white))}
 .tiles.one{grid-template-columns:1fr}.tiles.one .tl{min-height:0;grid-template-columns:34px 1fr;align-items:center;column-gap:12px}.tiles.one .tli{grid-row:span 2;margin:0}
+/* barre d'onglets en bas */
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+.bnav button{border:0;background:none;color:var(--mute);display:grid;justify-items:center;gap:2px;min-height:56px;padding:6px 0;font-weight:700;font-size:12px;border-radius:14px}
+.bnav svg{width:26px;height:26px}
+.bnav button[aria-current=page]{color:var(--blueT);background:var(--blue2)}
+.toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+.lgrp{margin:22px 0 4px}.lgrp small{display:block;font-size:12px;font-weight:800;color:var(--sun);text-transform:uppercase;letter-spacing:.05em}.lgrp b{font-size:20px}
+.lgrp.soon{opacity:.55}
+#lecons .usec{border:0;padding:12px 0 4px}
+.lrow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;min-height:54px;text-align:start}
+.lrow .chev{font-size:24px;color:var(--mute)}
+.lrow.lock{color:var(--mute)}.lrow.lock .un{background:var(--lock)}.lrow.lock .un svg{width:16px;height:16px}

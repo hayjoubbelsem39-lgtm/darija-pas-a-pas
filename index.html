@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Darija">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header>
@@ -30,8 +30,9 @@
 <main>
 <section id="v-path"><div class="path" id="path"></div></section>
 
+<section id="v-lecons" hidden><div class="card2" id="lecons"></div></section>
+
 <section id="v-suivi" hidden>
-<button class="back" id="back">← Retour au parcours</button>
 <div class="card2"><h2>Mon suivi</h2>
 <div class="kpis">
 <div><span class="note">Niveau</span><b id="sLvl">1</b><div class="bar2"><i id="sLvlBar"></i></div><span class="note" id="sLvlTxt"></span></div>
@@ -45,7 +46,6 @@
 <div class="chips" id="goalChips"></div>
 </div>
 <div class="card2"><h2>Badges</h2><p class="note" id="bCount"></p><div class="badges" id="badges"></div></div>
-<div class="card2" id="allUnits"></div>
 <div class="card2" id="ecoute"></div>
 <div class="card2"><h2>Conjugaison</h2><p class="note">Choisissez un verbe. Les verbes sont classés par famille : chaque famille se conjugue de la même façon.</p>
 <div class="chips" id="verbChips"></div>
@@ -59,6 +59,11 @@
 </section>
 </main>
 
+<nav class="bnav" aria-label="Navigation">
+<button data-nav="path" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+<button data-nav="lecons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></svg><span>Leçons</span></button>
+<button data-nav="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Suivi</span></button>
+</nav>
 <div class="ses" id="ses" hidden role="dialog" aria-modal="true" aria-label="Exercices">
 <div class="ses-top"><button class="x" id="sesX" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sbar"><i id="sesBar"></i></div><span class="combo" id="sesCombo"></span></div>
 <div class="ses-body" id="sesBody"></div>
@@ -70,9 +75,9 @@
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="verbs.js?v=12"></script>
-<script src="units.js?v=12"></script>
-<script src="units2.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="verbs.js?v=13"></script>
+<script src="units.js?v=13"></script>
+<script src="units2.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

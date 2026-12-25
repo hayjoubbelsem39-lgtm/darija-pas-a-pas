@@ -153,7 +153,7 @@ function renderHead(){
  $('hStreak').textContent=streak();$('hXp').textContent=st.xp;$('hMin').textContent=t;
  $('hRing').setAttribute('stroke-dashoffset',String(94.2*(1-pc)));
 }
-$('hStreakB').onclick=$('hXpB').onclick=$('hMinB').onclick=()=>tab(ui.tab==='suivi'?'path':'suivi');
+$('hStreakB').onclick=$('hXpB').onclick=$('hMinB').onclick=()=>tab('suivi');
 
 // ═════════ parcours ═════════
 const starsHtml=n=>`<div class="stars">${[1,2,3].map(i=>`<span class="${i<=n?'':'off'}">${IC.star}</span>`).join('')}</div>`;
@@ -174,10 +174,25 @@ function renderPath(){
   <div class="curb"><button class="btn sun wide" data-go="${ci}">${Object.keys(st.steps).length?'Continuer':'Commencer'} : ${STEPS[f.k].t}</button>${st.steps[u.id+':lecon']?`<button class="linkb lt" data-read="${f.ui}">Revoir la leçon</button>`:''}</div>
   <div class="todaybar"><span>Aujourd'hui : ${mins(t)} / ${st.goal} min</span><div class="bar2"><i class="${mins(t)>=st.goal?'full':''}" style="width:${Math.min(100,mins(t)/st.goal*100)}%"></i></div></div></div>`;
  }else h+=`<div class="curu"><b>Parcours terminé, mabrouk !</b><p>Refaites les étapes pour gagner des étoiles, et révisez chaque jour.</p></div>`;
- h+=`<button class="more" data-act="suivi">Toutes les unités · suivi · conjugaison · réglages</button>`;
  $('path').innerHTML=h;
 }
+function renderLecons(){
+ let h=`<h2>Leçons</h2><p class="note">Toutes les leçons, à relire quand vous voulez. Une leçon s'ouvre quand vous arrivez à son unité.</p>`;
+ const maxL=Math.max(...SECTIONS.map(x=>x.n));let s=-1;
+ for(let n=0;n<=maxL;n++){
+  h+=`<div class="lgrp"><small>Niveau ${n+1}</small><b>${esc(LEVELS[n].t)}</b></div>`;
+  U.forEach((u,uidx)=>{if(lvlOf(uidx)!==n)return;
+   if(u.s!==s){s=u.s;h+=`<div class="usec" style="--c:${SECTIONS[s].c}">${esc(SECTIONS[s].t)}</div>`}
+   const un=unlocked(uidx*4)||!!st.steps[u.id+':lecon'];
+   h+=`<button class="lrow ${un?'':'lock'}" style="--c:${SECTIONS[u.s].c}" ${un?`data-read="${uidx}"`:'data-locked="1"'}><span class="un">${un?uidx+1:IC.lock}</span><span class="ut">${esc(u.t)}</span><span class="chev">›</span></button>`;
+  });
+ }
+ for(let n=maxL+1;n<LEVELS.length;n++)h+=`<div class="lgrp soon"><small>Niveau ${n+1} · bientôt</small><b>${esc(LEVELS[n].t)}</b></div>`;
+ $('lecons').innerHTML=h;
+}
+$('lecons').addEventListener('click',e=>{const r=e.target.closest('[data-read]');if(r){openRead(+r.dataset.read);return}if(e.target.closest('[data-locked]'))toast("Cette leçon s'ouvrira quand vous arriverez à son unité.")});
 function renderUnits(){
+ if(!$('allUnits'))return;
  const ci=curIdx();
  const curL=ci>=0?lvlOf(FL[ci].ui):LEVELS.length-1;
  let h=`<h2>Toutes les unités</h2><p class="note">Pour revoir une ancienne leçon ou refaire une étape.</p>`;
@@ -204,7 +219,7 @@ function pathClick(e){
  if(!unlocked(i)){toast('Terminez d\'abord l\'étape précédente.');return}
  startStep(i);
 }
-$('path').addEventListener('click',pathClick);$('allUnits').addEventListener('click',pathClick);
+$('path').addEventListener('click',pathClick);
 function scrollToCur(){scrollTo(0,0)}
 
 // ═════════ leçon (affichage) ═════════
@@ -732,17 +747,18 @@ function renderEcoute(){
 
 // ═════════ général ═════════
 function tab(t){
- if(t!=='suivi')t='path';ui.tab=t;
- $('v-path').hidden=t!=='path';$('v-suivi').hidden=t!=='suivi';
- if(t==='suivi'){renderSuivi();renderUnits();renderEcoute();scrollTo(0,0)}
- if(t==='path')requestAnimationFrame(scrollToCur);
- showSay();
+ if(!['suivi','lecons'].includes(t))t='path';ui.tab=t;
+ ['path','lecons','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
+ document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===t?'page':'false'));
+ if(t==='suivi'){renderSuivi();renderEcoute()}
+ if(t==='lecons')renderLecons();
+ scrollTo(0,0);showSay();
 }
-$('back').onclick=()=>tab('path');
+document.querySelector('.bnav').onclick=e=>{const b=e.target.closest('[data-nav]');if(b)tab(b.dataset.nav)};
 // envoi du pourcentage du parcours à l'appli « Mes objectifs », seulement quand elle affiche celle-ci
 let pont=null;
 function envoi(){if(pont&&pont.emit&&docRef)try{pont.emit({objectifs:{darija:globalPct()}})}catch(e){}}
-function renderAll(){envoi();renderHead();renderPath();if(ui.tab==='suivi'){renderSuivi();renderUnits();renderEcoute()}document.body.classList.toggle('nolat',st.lat===false);showSay()}
+function renderAll(){envoi();renderHead();renderPath();if(ui.tab==='suivi'){renderSuivi();renderEcoute()}if(ui.tab==='lecons')renderLecons();document.body.classList.toggle('nolat',st.lat===false);showSay()}
 function start(d){
  if(d&&d.ui)ui={...ui,...d.ui};
  renderAll();verbChips();renderConj();tab(ui.tab);checkBadges();
