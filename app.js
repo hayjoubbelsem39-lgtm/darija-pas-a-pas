@@ -141,7 +141,7 @@ const BADGES=[
  ['rev7','Fidèle','Faire la révision du jour',()=>!!st.revDay,'#2442c4']
 ];
 const medal=c=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h10l6 18H26zM34 4h10l-6 18h-10z" fill="${c}" opacity=".55"/><circle cx="32" cy="40" r="20" fill="${c}"/><circle cx="32" cy="40" r="14" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M32 30l3 6.2 6.8.8-5 4.7 1.3 6.8L32 45.2l-6.1 3.3 1.3-6.8-5-4.7 6.8-.8z" fill="#fff"/></svg>`;
-function checkBadges(){
+function checkBadges(){return [];
  const got=[];for(const b of BADGES)if(!st.badges[b[0]]&&b[3]()){st.badges[b[0]]=today();got.push(b[1])}
  if(got.length){save();setTimeout(()=>{toast('Nouveau badge : '+got.join(', '));tone('pop')},600)}
  return got;
@@ -150,7 +150,7 @@ function checkBadges(){
 // ═════════ en-tête ═════════
 function renderHead(){
  const t=mins(today()),pc=Math.min(1,t/st.goal);
- $('hStreak').textContent=streak();$('hXp').textContent=st.xp;$('hMin').textContent=t;
+ $('hStreak').textContent=streak();$('hXp').textContent=st.xp;const sec=Math.floor(st.time[today()]||0),mmss=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;$('hMin').textContent=mmss;$('hGoal').textContent=st.goal;const stt=$('sesTime');if(stt)stt.textContent=mmss;
  $('hRing').setAttribute('stroke-dashoffset',String(94.2*(1-pc)));
 }
 $('hStreakB').onclick=$('hXpB').onclick=$('hMinB').onclick=()=>tab('suivi');
@@ -577,25 +577,6 @@ R.pairs=(ex,b)=>{
  });
 };
 
-// ═════════ conjugaison ═════════
-function verbChips(){
- let g='',h='';
- for(const v of V){if(v.g!==g){g=v.g;h+=`<div style="width:100%;font-weight:600;margin-top:6px">${g}</div>`}h+=`<button class="chip" data-v="${v.id}" aria-pressed="${v.id===ui.verb}"><span class="ar" lang="ar">${esc(v.p[3])}</span><span>${v.fr}</span></button>`}
- $('verbChips').innerHTML=h;
-}
-function renderConj(){
- const v=VB[ui.verb],ng=$('optNeg').checked;
- const T=['p','r','f'].map(t=>forms(v,t).map(f=>ng?neg(f[0],f[1]):f));
- let h=`<div class="scroll ${ng?'neg-on':''}"><table class="conj"><thead><tr><th>Personne</th><th>Passé</th><th>Présent</th><th>Futur</th></tr></thead><tbody>`;
- h+=P.map((p,k)=>`<tr><td><span class="ar" lang="ar" style="font-size:20px">${p}</span><div class="lat">${PL[k]}</div><div class="note">${PF[k]}</div></td>${T.map(c=>`<td class="c-ar"><div class="cell">${sayBtn(c[k][0])}<div>${arw(c[k][0],c[k][1])}</div></div></td>`).join('')}</tr>`).join('');
- h+='</tbody></table></div>';
- if(v.i&&!ng)h+=`<h3>Impératif</h3><div class="ex">${['à un homme','à une femme','à plusieurs'].map((x,k)=>`<div class="exi"><div>${arw(v.i[k],v.il[k])}</div>${sayBtn(v.i[k])}<div>${x}</div></div>`).join('')}</div>`;
- if(ui.verb==='msha'&&!ng)h+=`<div class="tip"><strong>À noter :</strong> l'impératif de « aller » vient d'un autre verbe : سِيرْ (vas-y).</div>`;
- if(ui.verb==='bgha')h+=`<div class="tip"><strong>À noter :</strong> pour « je veux » maintenant, on dit le passé : بْغِيتْ. Le présent كَنْبْغِي veut plutôt dire « j'aime ».</div>`;
- $('conjTable').innerHTML=h;showSay();
-}
-$('verbChips').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ui.verb=b.dataset.v;verbChips();renderConj()}};
-$('optNeg').onchange=renderConj;
 const IN_CLAUDE=!!window.claude?.use;
 
 // ═════════ suivi ═════════
@@ -608,8 +589,6 @@ function renderSuivi(){
  const days=[...Array(7)].map((_,i)=>dayN(6-i)),vals=days.map(d=>mins(dkey(d))),top=Math.max(g*1.3,...vals);
  $('sChart').innerHTML=`<div class="goal" style="bottom:calc(${g/top} * (100% - 84px) + 22px)"><span>objectif ${g} min</span></div>`+days.map((d,i)=>`<div class="day ${i===6?'today':''}"><em>${vals[i]||''}</em><i class="${vals[i]>=g?'ok':''}" style="height:calc(${vals[i]/top} * (100% - 64px))"></i><small>${i===6?'auj.':JR[d.getDay()]}</small></div>`).join('');
  $('goalChips').innerHTML=[10,15,20,30,45].map(m=>`<button class="chip" data-goal="${m}" aria-pressed="${m===g}">${m} min</button>`).join('');
- const n=BADGES.filter(x=>st.badges[x[0]]).length;$('bCount').textContent=`${n} sur ${BADGES.length} obtenus`;
- $('badges').innerHTML=BADGES.map(x=>`<div class="badge ${st.badges[x[0]]?'':'off'}">${medal(x[4])}<b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
  $('optLat').checked=st.lat!==false;$('optSnd').checked=st.sound!==false;
 }
 $('goalChips').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){st.goal=+b.dataset.goal;save();renderSuivi();renderHead()}};
@@ -626,7 +605,7 @@ setInterval(()=>{
  if(before<st.goal*60&&st.time[k]>=st.goal*60){toast(`Objectif du jour atteint ! ${streak()} jour${streak()>1?'s':''} d'affilée.`);tone('end');checkBadges()}
  if(unsaved>=30){unsaved=0;save()}
  renderHead();if(ui.tab==='suivi')renderSuivi();
-},5000);
+},1000);
 addEventListener('visibilitychange',()=>{tick=Date.now();if(document.visibilityState==='hidden'){unsaved=0;save()}});
 
 // ═════════ écoute : exercices avec de vrais enregistrements ═════════
@@ -761,7 +740,7 @@ function envoi(){if(pont&&pont.emit&&docRef)try{pont.emit({objectifs:{darija:glo
 function renderAll(){envoi();renderHead();renderPath();if(ui.tab==='suivi'){renderSuivi();renderEcoute()}if(ui.tab==='lecons')renderLecons();document.body.classList.toggle('nolat',st.lat===false);showSay()}
 function start(d){
  if(d&&d.ui)ui={...ui,...d.ui};
- renderAll();verbChips();renderConj();tab(ui.tab);checkBadges();
+ renderAll();tab(ui.tab);checkBadges();
  window.claude?.hot?.snapshot?.(()=>({ui}));
 }
 (async()=>{try{AUD.db=await idbOpen();const ks=await idbReq('readonly',o=>o.getAllKeys());(ks||[]).forEach(k=>AUD.keys.add(k));if(AUD.keys.size){showSay();if(ui.tab==='suivi')renderEcoute();renderPath()}}catch(e){}})();

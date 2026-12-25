@@ -343,3 +343,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .lrow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;min-height:54px;text-align:start}
 .lrow .chev{font-size:24px;color:var(--mute)}
 .lrow.lock{color:var(--mute)}.lrow.lock .un{background:var(--lock)}.lrow.lock .un svg{width:16px;height:16px}
+/* compteur de temps bien visible */
+#hMinB{background:rgba(255,255,255,.2);font-variant-numeric:tabular-nums;font-size:17px}
+#hMinB small{display:inline!important;font-size:12px}
+.stime{font-weight:800;font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;min-width:44px;text-align:end}

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Darija">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header>
@@ -22,7 +22,7 @@
 <div class="hstats">
 <button class="hs" id="hStreakB" aria-label="Jours d'affilée"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" fill="currentColor"/></svg><span id="hStreak">0</span></button>
 <button class="hs" id="hXpB" aria-label="Points d'expérience"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#e9a21a"/></svg><span id="hXp">0</span><small>XP</small></button>
-<button class="hs" id="hMinB" aria-label="Objectif du jour"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle id="hRing" cx="18" cy="18" r="15" fill="none" stroke="#e9a21a" stroke-width="5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/></svg><span id="hMin">0</span><small>min</small></button>
+<button class="hs" id="hMinB" aria-label="Objectif du jour"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle id="hRing" cx="18" cy="18" r="15" fill="none" stroke="#e9a21a" stroke-width="5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2"/></svg><span id="hMin">0:00</span><small>/ <span id="hGoal">20</span> min</small></button>
 </div>
 </div>
 
@@ -45,12 +45,7 @@
 <h3>Objectif quotidien</h3>
 <div class="chips" id="goalChips"></div>
 </div>
-<div class="card2"><h2>Badges</h2><p class="note" id="bCount"></p><div class="badges" id="badges"></div></div>
 <div class="card2" id="ecoute"></div>
-<div class="card2"><h2>Conjugaison</h2><p class="note">Choisissez un verbe. Les verbes sont classés par famille : chaque famille se conjugue de la même façon.</p>
-<div class="chips" id="verbChips"></div>
-<label class="set"><input type="checkbox" id="optNeg"> Forme négative (مَا … شْ)</label>
-<div id="conjTable"></div></div>
 <div class="card2"><h2>Réglages</h2>
 <label class="set"><input type="checkbox" id="optLat" checked> Afficher la transcription latine</label>
 <label class="set"><input type="checkbox" id="optSnd" checked> Sons des exercices</label>
@@ -65,7 +60,7 @@
 <button data-nav="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Suivi</span></button>
 </nav>
 <div class="ses" id="ses" hidden role="dialog" aria-modal="true" aria-label="Exercices">
-<div class="ses-top"><button class="x" id="sesX" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sbar"><i id="sesBar"></i></div><span class="combo" id="sesCombo"></span></div>
+<div class="ses-top"><button class="x" id="sesX" aria-label="Quitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="sbar"><i id="sesBar"></i></div><span class="combo" id="sesCombo"></span><span class="stime" id="sesTime"></span></div>
 <div class="ses-body" id="sesBody"></div>
 <div class="ses-foot" id="sesFoot"></div>
 </div>
@@ -75,9 +70,9 @@
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="verbs.js?v=13"></script>
-<script src="units.js?v=13"></script>
-<script src="units2.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="verbs.js?v=14"></script>
+<script src="units.js?v=14"></script>
+<script src="units2.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

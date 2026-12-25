@@ -3,7 +3,7 @@
 // Stratégie : on essaie d'abord internet (pour avoir la dernière version),
 // et si ça ne marche pas, on utilise la copie enregistrée.
 
-const CACHE = "darija-v13";
+const CACHE = "darija-v14";
 const FICHIERS = ["./", "index.html", "style.css", "verbs.js", "units.js", "units2.js", "app.js", "manifest.json", "icone-192.png", "icone-512.png", "icone-512-maskable.png"];
 
 self.addEventListener("install", (e) => {
