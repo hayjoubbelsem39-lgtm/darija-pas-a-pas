@@ -3,7 +3,7 @@
 // Stratégie : on essaie d'abord internet (pour avoir la dernière version),
 // et si ça ne marche pas, on utilise la copie enregistrée.
 
-const CACHE = "darija-v10";
+const CACHE = "darija-v11";
 const FICHIERS = ["./", "index.html", "style.css", "verbs.js", "units.js", "units2.js", "app.js", "manifest.json", "icone-192.png", "icone-512.png", "icone-512-maskable.png"];
 
 self.addEventListener("install", (e) => {
@@ -22,7 +22,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" })
       .then((rep) => {
         const copie = rep.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copie));
