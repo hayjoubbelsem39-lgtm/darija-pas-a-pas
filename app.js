@@ -138,7 +138,6 @@ const BADGES=[
  ['s2','Faire des phrases','Section 3 terminée',()=>sectDone(2),SECTIONS[2].c],
  ['s3','Se débrouiller','Section 4 terminée : tout le parcours !',()=>sectDone(3),SECTIONS[3].c],
  ['n1','Élémentaire','Niveau 2 terminé',()=>[4,5,6,7].every(sectDone),'#6a3fa0'],
- ['chrono15','Rapide comme l\'éclair','15 bonnes réponses au défi chrono',()=>st.chrono>=15,'#0f7680'],
  ['rev7','Fidèle','Faire la révision du jour',()=>!!st.revDay,'#2442c4']
 ];
 const medal=c=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h10l6 18H26zM34 4h10l-6 18h-10z" fill="${c}" opacity=".55"/><circle cx="32" cy="40" r="20" fill="${c}"/><circle cx="32" cy="40" r="14" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M32 30l3 6.2 6.8.8-5 4.7 1.3 6.8L32 45.2l-6.1 3.3 1.3-6.8-5-4.7 6.8-.8z" fill="#fff"/></svg>`;
@@ -167,17 +166,21 @@ function stepBtns(uidx,ci,big){
 function renderPath(){
  const ci=curIdx(),us=learnedUnits(),t=today(),done=st.revDay===t;
  const due=us.flatMap(vocabOf).filter(v=>st.cards[v.ar]&&st.cards[v.ar].due<=t).length;
- let h=`<div class="tiles">
+ let h=`<div class="tiles one">
   <button class="tl ${us.length&&!done?'now':''} ${done?'ok':''}" data-act="rev" ${us.length?'':'disabled'}><span class="tli">${done?IC.check:IC.cards}</span><b>Révision</b><span>${!us.length?'Après la 1<sup>re</sup> leçon':done?'Faite · encore ?':due?`${due} à revoir`:'4 min'}</span></button>
-  <button class="tl" data-act="chrono"><span class="tli">${IC.bolt}</span><b>Défi chrono</b><span>${st.chrono?`Record ${st.chrono}`:'60 secondes'}</span></button>
- </div>`;
+</div>`;
  if(ci>=0){const f=FL[ci],u=U[f.ui],L=lvlOf(f.ui);
   h+=`<div class="curu" style="--c:${SECTIONS[u.s].c}"><p>Niveau ${L+1} · Unité ${f.ui+1} · ${esc(SECTIONS[u.s].t)}</p><b>${esc(u.t)}</b>${stepBtns(f.ui,ci,true)}
   <div class="curb"><button class="btn sun wide" data-go="${ci}">${Object.keys(st.steps).length?'Continuer':'Commencer'} : ${STEPS[f.k].t}</button>${st.steps[u.id+':lecon']?`<button class="linkb lt" data-read="${f.ui}">Revoir la leçon</button>`:''}</div>
   <div class="todaybar"><span>Aujourd'hui : ${mins(t)} / ${st.goal} min</span><div class="bar2"><i class="${mins(t)>=st.goal?'full':''}" style="width:${Math.min(100,mins(t)/st.goal*100)}%"></i></div></div></div>`;
  }else h+=`<div class="curu"><b>Parcours terminé, mabrouk !</b><p>Refaites les étapes pour gagner des étoiles, et révisez chaque jour.</p></div>`;
+ h+=`<button class="more" data-act="suivi">Toutes les unités · suivi · conjugaison · réglages</button>`;
+ $('path').innerHTML=h;
+}
+function renderUnits(){
+ const ci=curIdx();
  const curL=ci>=0?lvlOf(FL[ci].ui):LEVELS.length-1;
- h+=`<h2 class="h2u">Toutes les unités</h2>`;
+ let h=`<h2>Toutes les unités</h2><p class="note">Pour revoir une ancienne leçon ou refaire une étape.</p>`;
  const maxL=Math.max(...SECTIONS.map(x=>x.n));
  for(let n=0;n<LEVELS.length;n++){
   if(n>maxL){h+=`<div class="lacc soon"><div class="lsum"><span><small>Niveau ${n+1} · bientôt</small><b>${esc(LEVELS[n].t)}</b></span></div></div>`;continue}
@@ -191,17 +194,17 @@ function renderPath(){
   });
   h+='</details>';
  }
- h+=`<button class="more" data-act="suivi">Mon suivi · conjugaison · studio · réglages</button>`;
- $('path').innerHTML=h;
+ $('allUnits').innerHTML=h;
 }
-$('path').addEventListener('click',e=>{
- const uh=e.target.closest('[data-unit]');if(uh){const x=+uh.dataset.unit;openU=openU===x?null:x;renderPath();return}
+function pathClick(e){
+ const uh=e.target.closest('[data-unit]');if(uh){const x=+uh.dataset.unit;openU=openU===x?null:x;renderUnits();return}
  const r=e.target.closest('[data-read]');if(r){openRead(+r.dataset.read);return}
  const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act;if(k==='rev'){const q=reviewSession();if(q)startSession(q,{review:true,daily:true})}else if(k==='chrono')startChrono();else tab(k);return}
  const b=e.target.closest('[data-go]');if(!b)return;const i=+b.dataset.go;
  if(!unlocked(i)){toast('Terminez d\'abord l\'étape précédente.');return}
  startStep(i);
-});
+}
+$('path').addEventListener('click',pathClick);$('allUnits').addEventListener('click',pathClick);
 function scrollToCur(){scrollTo(0,0)}
 
 // ═════════ leçon (affichage) ═════════
@@ -731,7 +734,7 @@ function renderEcoute(){
 function tab(t){
  if(t!=='suivi')t='path';ui.tab=t;
  $('v-path').hidden=t!=='path';$('v-suivi').hidden=t!=='suivi';
- if(t==='suivi'){renderSuivi();renderEcoute();scrollTo(0,0)}
+ if(t==='suivi'){renderSuivi();renderUnits();renderEcoute();scrollTo(0,0)}
  if(t==='path')requestAnimationFrame(scrollToCur);
  showSay();
 }
@@ -739,7 +742,7 @@ $('back').onclick=()=>tab('path');
 // envoi du pourcentage du parcours à l'appli « Mes objectifs », seulement quand elle affiche celle-ci
 let pont=null;
 function envoi(){if(pont&&pont.emit&&docRef)try{pont.emit({objectifs:{darija:globalPct()}})}catch(e){}}
-function renderAll(){envoi();renderHead();renderPath();if(ui.tab==='suivi'){renderSuivi();renderEcoute()}document.body.classList.toggle('nolat',st.lat===false);showSay()}
+function renderAll(){envoi();renderHead();renderPath();if(ui.tab==='suivi'){renderSuivi();renderUnits();renderEcoute()}document.body.classList.toggle('nolat',st.lat===false);showSay()}
 function start(d){
  if(d&&d.ui)ui={...ui,...d.ui};
  renderAll();verbChips();renderConj();tab(ui.tab);checkBadges();

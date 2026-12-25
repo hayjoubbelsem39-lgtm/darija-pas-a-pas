@@ -329,3 +329,4 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .ubody{padding:4px 16px 14px;display:grid;gap:6px;justify-items:center}
 .ubody .st4{width:100%}
 .usec{color:light-dark(var(--c),color-mix(in srgb,var(--c) 40%,white))}
+.tiles.one{grid-template-columns:1fr}.tiles.one .tl{min-height:0;grid-template-columns:34px 1fr;align-items:center;column-gap:12px}.tiles.one .tli{grid-row:span 2;margin:0}

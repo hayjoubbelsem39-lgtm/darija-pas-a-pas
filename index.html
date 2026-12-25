@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Darija pas à pas</title>
-<meta name="claude:search" content="Application ludique pour apprendre le darija marocain pas à pas : un parcours en 4 niveaux (débutant à avancé) dont 44 unités déjà prêtes, avec énormément d'expressions marocaines,, avec leçons écrites en arabe avec harakat, révision du jour sur l'accueil, défi chrono, exercices variés (choix piégeux, vrai ou faux, trouver l'erreur, écrire soi-même la réponse, paires, phrases à construire, mots manquants, conjugaison, écoute avec de vrais enregistrements faits dans un studio intégré), étoiles, points d'expérience, niveaux, badges et suivi du temps. Bleu majorelle et zellige, dans l'esprit d'une appli de langue gamifiée.">
+<meta name="claude:search" content="Application ludique pour apprendre le darija marocain pas à pas : un parcours en 4 niveaux (débutant à avancé) dont 44 unités déjà prêtes, avec énormément d'expressions marocaines,, avec leçons écrites en arabe avec harakat, révision du jour et reprise en un clic sur l'accueil, exercices variés (choix piégeux, vrai ou faux, trouver l'erreur, écrire soi-même la réponse, paires, phrases à construire, mots manquants, conjugaison, écoute avec de vrais enregistrements faits dans un studio intégré), étoiles, points d'expérience, niveaux, badges et suivi du temps. Bleu majorelle et zellige, dans l'esprit d'une appli de langue gamifiée.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2442c4">
 <link rel="apple-touch-icon" href="icone-192.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Darija">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header>
@@ -45,6 +45,7 @@
 <div class="chips" id="goalChips"></div>
 </div>
 <div class="card2"><h2>Badges</h2><p class="note" id="bCount"></p><div class="badges" id="badges"></div></div>
+<div class="card2" id="allUnits"></div>
 <div class="card2" id="ecoute"></div>
 <div class="card2"><h2>Conjugaison</h2><p class="note">Choisissez un verbe. Les verbes sont classés par famille : chaque famille se conjugue de la même façon.</p>
 <div class="chips" id="verbChips"></div>
@@ -69,9 +70,9 @@
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="verbs.js?v=11"></script>
-<script src="units.js?v=11"></script>
-<script src="units2.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="verbs.js?v=12"></script>
+<script src="units.js?v=12"></script>
+<script src="units2.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
