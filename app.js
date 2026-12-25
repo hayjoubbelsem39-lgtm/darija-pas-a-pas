@@ -158,38 +158,51 @@ $('hStreakB').onclick=$('hXpB').onclick=$('hMinB').onclick=()=>tab(ui.tab==='sui
 
 // ═════════ parcours ═════════
 const starsHtml=n=>`<div class="stars">${[1,2,3].map(i=>`<span class="${i<=n?'':'off'}">${IC.star}</span>`).join('')}</div>`;
+let openU=null;
+function stepBtns(uidx,ci,big){
+ const u=U[uidx];
+ return `<div class="st4 ${big?'big':''}">${STEPS.map((stp,k)=>{const i=uidx*4+k,done=isDone(i),cur=i===ci,un=unlocked(i);
+  return `<button class="s4 ${cur?'cur':done?'done':un?'open':'lock'}" style="--c:${SECTIONS[u.s].c}" data-go="${i}" aria-label="${esc(u.t)} : ${stp.t}${done?' (terminé)':un?'':' (verrouillé)'}"><span class="s4i">${IC[un||done?stp.ic:'lock']}</span><span class="s4t">${stp.t}</span>${done?starsHtml(st.steps[FL[i].key]):'<div class="stars"></div>'}</button>`}).join('')}</div>`;
+}
 function renderPath(){
- const ci=curIdx();let h=dailyHtml(ci);
- if(h){}
- else if(ci>=0){const f=FL[ci],u=U[f.ui];
-  h+=`<div class="hero">${MASCOT()}<div><p>Unité ${f.ui+1} · ${esc(SECTIONS[u.s].t)}</p><b class="t">${esc(u.t)} — ${STEPS[f.k].t}</b><button class="btn sun" data-go="${ci}">${Object.keys(st.steps).length?'Continuer':'Commencer'}</button></div></div>`}
- else h+=`<div class="hero">${MASCOT()}<div><b class="t">Parcours terminé, mabrouk !</b><p>Refaites les étapes pour gagner des étoiles, et révisez chaque jour.</p></div></div>`;
- let s=-1;
- U.forEach((u,uidx)=>{
-  if(uidx===0||lvlOf(uidx)!==lvlOf(uidx-1)){const L=lvlStats(lvlOf(uidx));h+=`<div class="lvl"><small>Niveau ${L.n+1}</small><b>${esc(LEVELS[L.n].t)}</b><p>${esc(LEVELS[L.n].d)}</p><div class="bar2"><i style="width:${L.dn/L.tot*100}%"></i></div><span>${Math.round(L.dn/L.tot*100)} % du niveau</span></div>`}
-  if(u.s!==s){s=u.s;const us=U.map((x,i)=>i).filter(i=>U[i].s===s),tot=us.length*4,dn=FL.filter((f,i)=>us.includes(f.ui)&&isDone(i)).length;
-   h+=`<div class="sect" style="background:${SECTIONS[s].c}"><b>Section ${s+1} · ${esc(SECTIONS[s].t)}</b><span>${dn} / ${tot} étapes</span></div>`}
-  h+=`<div class="unit"><small>Unité ${uidx+1}</small><b>${esc(u.t)}</b>${st.steps[u.id+':lecon']?`<button class="rev" data-read="${uidx}">Revoir la leçon</button>`:''}</div><div class="nodes">`;
-  STEPS.forEach((stp,k)=>{
-   const i=uidx*4+k,done=isDone(i),cur=i===ci,un=unlocked(i),x=Math.round(Math.sin(i*0.85)*72);
-   const cls=cur?'cur':done?'done':un?'done':'lock';
-   h+=`<div class="nw" style="--x:${x}px">${cur?`<span class="bubble">${Object.keys(st.steps).length?'À vous !':'Commencer'}</span>`:''}<button class="node ${cls}" style="--c:${SECTIONS[u.s].c}" data-go="${i}" aria-label="${esc(u.t)} : ${stp.t}${done?' (terminé)':un?'':' (verrouillé)'}">${IC[un||done?stp.ic:'lock']}</button><span class="nlab">${stp.t}</span>${done?starsHtml(st.steps[FL[i].key]):''}</div>`;
-  });
-  h+='</div>';
- });
+ const ci=curIdx(),us=learnedUnits(),t=today(),done=st.revDay===t;
+ const due=us.flatMap(vocabOf).filter(v=>st.cards[v.ar]&&st.cards[v.ar].due<=t).length;
+ let h=`<div class="tiles">
+  <button class="tl ${us.length&&!done?'now':''} ${done?'ok':''}" data-act="rev" ${us.length?'':'disabled'}><span class="tli">${done?IC.check:IC.cards}</span><b>Révision</b><span>${!us.length?'Après la 1<sup>re</sup> leçon':done?'Faite · encore ?':due?`${due} à revoir`:'4 min'}</span></button>
+  <button class="tl" data-act="chrono"><span class="tli">${IC.bolt}</span><b>Défi chrono</b><span>${st.chrono?`Record ${st.chrono}`:'60 secondes'}</span></button>
+ </div>`;
+ if(ci>=0){const f=FL[ci],u=U[f.ui],L=lvlOf(f.ui);
+  h+=`<div class="curu" style="--c:${SECTIONS[u.s].c}"><p>Niveau ${L+1} · Unité ${f.ui+1} · ${esc(SECTIONS[u.s].t)}</p><b>${esc(u.t)}</b>${stepBtns(f.ui,ci,true)}
+  <div class="curb"><button class="btn sun wide" data-go="${ci}">${Object.keys(st.steps).length?'Continuer':'Commencer'} : ${STEPS[f.k].t}</button>${st.steps[u.id+':lecon']?`<button class="linkb lt" data-read="${f.ui}">Revoir la leçon</button>`:''}</div>
+  <div class="todaybar"><span>Aujourd'hui : ${mins(t)} / ${st.goal} min</span><div class="bar2"><i class="${mins(t)>=st.goal?'full':''}" style="width:${Math.min(100,mins(t)/st.goal*100)}%"></i></div></div></div>`;
+ }else h+=`<div class="curu"><b>Parcours terminé, mabrouk !</b><p>Refaites les étapes pour gagner des étoiles, et révisez chaque jour.</p></div>`;
+ const curL=ci>=0?lvlOf(FL[ci].ui):LEVELS.length-1;
+ h+=`<h2 class="h2u">Toutes les unités</h2>`;
  const maxL=Math.max(...SECTIONS.map(x=>x.n));
- for(let n=maxL+1;n<LEVELS.length;n++)h+=`<div class="lvl soon"><small>Niveau ${n+1} · bientôt</small><b>${esc(LEVELS[n].t)}</b><p>${esc(LEVELS[n].d)}</p></div>`;
+ for(let n=0;n<LEVELS.length;n++){
+  if(n>maxL){h+=`<div class="lacc soon"><div class="lsum"><span><small>Niveau ${n+1} · bientôt</small><b>${esc(LEVELS[n].t)}</b></span></div></div>`;continue}
+  const S2=lvlStats(n),pc=Math.round(S2.dn/S2.tot*100);
+  h+=`<details class="lacc" ${n===curL?'open':''}><summary class="lsum"><span><small>Niveau ${n+1} · ${pc} %</small><b>${esc(LEVELS[n].t)}</b></span><div class="bar2"><i style="width:${pc}%"></i></div></summary>`;
+  let s=-1;
+  U.forEach((u,uidx)=>{if(lvlOf(uidx)!==n)return;
+   if(u.s!==s){s=u.s;h+=`<div class="usec" style="--c:${SECTIONS[s].c}">${esc(SECTIONS[s].t)}</div>`}
+   const dn=STEPS.filter((x,k)=>isDone(uidx*4+k)).length,un=unlocked(uidx*4),isCur=ci>=0&&FL[ci].ui===uidx,op=openU===uidx;
+   h+=`<div class="urow ${un?'':'lock'} ${isCur?'cur':''} ${op?'op':''}" style="--c:${SECTIONS[u.s].c}"><button class="uh" data-unit="${uidx}" aria-expanded="${op}"><span class="un">${dn===4?IC.check:uidx+1}</span><span class="ut">${esc(u.t)}</span><span class="ud">${[0,1,2,3].map(k=>`<i class="${k<dn?'on':''}"></i>`).join('')}</span></button>${op?`<div class="ubody">${stepBtns(uidx,ci,false)}${st.steps[u.id+':lecon']?`<button class="linkb" data-read="${uidx}">Revoir la leçon</button>`:''}</div>`:''}</div>`;
+  });
+  h+='</details>';
+ }
  h+=`<button class="more" data-act="suivi">Mon suivi · conjugaison · studio · réglages</button>`;
  $('path').innerHTML=h;
 }
 $('path').addEventListener('click',e=>{
+ const uh=e.target.closest('[data-unit]');if(uh){const x=+uh.dataset.unit;openU=openU===x?null:x;renderPath();return}
  const r=e.target.closest('[data-read]');if(r){openRead(+r.dataset.read);return}
  const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act;if(k==='rev'){const q=reviewSession();if(q)startSession(q,{review:true,daily:true})}else if(k==='chrono')startChrono();else tab(k);return}
  const b=e.target.closest('[data-go]');if(!b)return;const i=+b.dataset.go;
  if(!unlocked(i)){toast('Terminez d\'abord l\'étape précédente.');return}
  startStep(i);
 });
-function scrollToCur(){const n=$('path').querySelector('.node.cur');if(n)n.scrollIntoView({block:'center'})}
+function scrollToCur(){scrollTo(0,0)}
 
 // ═════════ leçon (affichage) ═════════
 function conjRows(v,t,pat){
