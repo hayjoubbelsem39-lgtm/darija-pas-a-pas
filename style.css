@@ -347,3 +347,11 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #hMinB{background:rgba(255,255,255,.2);font-variant-numeric:tabular-nums;font-size:17px}
 #hMinB small{display:inline!important;font-size:12px}
 .stime{font-weight:800;font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;min-width:44px;text-align:end}
+/* couleurs des personnes (pronom = terminaison) */
+:root{--p0:light-dark(#d0342c,#ff7a70);--p1:light-dark(#1f5fd6,#7fb0ff);--p2:light-dark(#c2187a,#ff7ec4);--p3:light-dark(#18803a,#5fd38a);--p4:light-dark(#7b3fc4,#c39bff);--p5:light-dark(#b85f00,#ffb35c);--p6:light-dark(#08807f,#4fd6d6);--p7:light-dark(#8a5a2b,#d9a878)}
+.af{font-weight:800}
+.af.p0{color:var(--p0)}.af.p1{color:var(--p1)}.af.p2{color:var(--p2)}.af.p3{color:var(--p3)}.af.p4{color:var(--p4)}.af.p5{color:var(--p5)}.af.p6{color:var(--p6)}.af.p7{color:var(--p7)}
+.af.tm{color:var(--mute);font-weight:inherit}
+.neutral .af{color:inherit!important;font-weight:inherit}
+table.conj tr td:first-child{border-inline-start:5px solid transparent}
+table.conj tr.pr0 td:first-child{border-color:var(--p0)}table.conj tr.pr1 td:first-child{border-color:var(--p1)}table.conj tr.pr2 td:first-child{border-color:var(--p2)}table.conj tr.pr3 td:first-child{border-color:var(--p3)}table.conj tr.pr4 td:first-child{border-color:var(--p4)}table.conj tr.pr5 td:first-child{border-color:var(--p5)}table.conj tr.pr6 td:first-child{border-color:var(--p6)}table.conj tr.pr7 td:first-child{border-color:var(--p7)}

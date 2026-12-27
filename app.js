@@ -222,13 +222,57 @@ function pathClick(e){
 $('path').addEventListener('click',pathClick);
 function scrollToCur(){scrollTo(0,0)}
 
+// ═════════ couleurs de conjugaison : chaque pronom a sa couleur, et sa marque sur le verbe aussi ═════════
+const clus=s=>s.match(/[^\u064B-\u0652\u0670][\u064B-\u0652\u0670]*/g)||[];
+const NOJ='اأإآدذرزوؤةء ';
+const SUFP=[['ت'],['تي'],['تي'],[],['ات','ت'],['نا'],['تو'],['و']],SUFR=[[],[],['ي'],[],[],['و'],['و'],['و']];
+const IMPK=[1,2,6];
+// découpe une forme en morceaux [{s,c}] (c = classe de couleur, ou '' pour le radical)
+function cparts(ar,t,k,v){
+ if(!ar)return [];if(t==='i')k=IMPK[k]??k;
+ const c=clus(ar),b=c.map(x=>x[0]),bs=b.join('');let pre=[];
+ if(t!=='p'){
+  if(b[0]==='ك'&&'نتي'.includes(b[1]))pre=[[1,'tm'],[1,'p'+k]];
+  else if(bs.startsWith('غا')&&'نتي'.includes(b[2]))pre=[[2,'tm'],[1,'p'+k]];
+  else if(t==='b'&&'نتي'.includes(b[0]))pre=[[1,'p'+k]];
+ }
+ const np=pre.reduce((a,x)=>a+x[0],0);let ns=0;
+ let same=false;if(v&&k===2&&t!=='p'&&t!=='i'){try{same=forms(v,t)[1][0]===ar}catch(e){}}
+ if(!same)for(const x of (t==='p'?SUFP:SUFR)[k]||[])if(bs.endsWith(x)&&b.length-x.length>np){ns=x.length;break}
+ const out=[];let i=0;for(const [n,cl] of pre){out.push({s:c.slice(i,i+n).join(''),c:cl});i+=n}
+ out.push({s:c.slice(i,c.length-ns).join(''),c:''});if(ns)out.push({s:c.slice(c.length-ns).join(''),c:'p'+k});
+ return out.filter(x=>x.s);
+}
+// assemble en gardant les lettres attachées (ZWJ aux frontières)
+function joinParts(ps){
+ return ps.map((p,i)=>{let s=p.s;const pv=ps[i-1],nx=ps[i+1];
+  if(pv&&!NOJ.includes(clus(pv.s).pop()[0]))s='\u200d'+s;
+  if(nx&&!NOJ.includes(clus(s.replace('\u200d','')).pop()[0]))s+='\u200d';
+  return p.c?`<span class="af ${p.c}">${esc(s)}</span>`:esc(s)}).join('');
+}
+const cform=(ar,t,k,v)=>joinParts(cparts(ar,t,k,v));
+const cpron=k=>`<span class="af p${k}">${P[k]}</span>`;
+let _cx=null;
+function CX(){if(_cx)return _cx;_cx=new Map();for(const t of ['p','r','f','b','i'])for(const v of V){let F;try{F=t==='i'?[].concat(v.i).map(a=>[a]):forms(v,t)}catch(e){continue}F.forEach((f,k)=>{if(!f||!f[0])return;const l=_cx.get(f[0])||[];l.push({v,t,k});_cx.set(f[0],l)})}return _cx}
+// colore pronoms et verbes d'une phrase entière
+function csent(ar,fr){
+ const ws=ar.split(' '),pk=ws.map(w=>P.indexOf(strip(w))).filter(k=>k>=0);
+ return ws.map(w=>{const core=strip(w),k=P.indexOf(core);
+  if(k>=0){const i=w.indexOf(core);return esc(w.slice(0,i))+cpron(k)+esc(w.slice(i+core.length))}
+  const l=CX().get(core);if(!l)return esc(w);
+  let c=l.find(x=>pk.includes(x.t==='i'?IMPK[x.k]:x.k))||(fr&&/\belle\b/i.test(fr)&&l.find(x=>x.k===4))||l[0];
+  return cform(core,c.t,c.k,c.v)+esc(w.slice(w.indexOf(core)+core.length));
+ }).join(' ');
+}
+const arwH=(h,l,tag='div')=>`<${tag} class="ar" lang="ar">${h}</${tag}>${l?`<div class="lat">${esc(l)}</div>`:''}`;
+
 // ═════════ leçon (affichage) ═════════
 function conjRows(v,t,pat){
  const f=forms(v,t||'r');
- return P.map((p,k)=>`<tr><td><span class="ar" lang="ar" style="font-size:20px">${p}</span> <span class="note">${PF[k]}</span></td>${pat?`<td class="c-ar"><span class="ar" lang="ar" style="font-size:20px">${esc(pat[k])}</span></td>`:''}<td class="c-ar"><div class="cell">${sayBtn(f[k][0])}<div>${arw(f[k][0],f[k][1])}</div></div></td></tr>`).join('');
+ return P.map((p,k)=>`<tr class="pr${k}"><td><span class="ar" lang="ar" style="font-size:20px">${cpron(k)}</span> <span class="note">${PF[k]}</span></td>${pat?`<td class="c-ar"><span class="ar" lang="ar" style="font-size:20px"><span class="af p${k}">${esc(pat[k])}</span></span></td>`:''}<td class="c-ar"><div class="cell">${sayBtn(f[k][0])}<div>${arwH(cform(f[k][0],t||'r',k,v),f[k][1])}</div></div></td></tr>`).join('');
 }
 function table(b){
- const body=b.conj?conjRows(VB[b.conj],b.t,b.pat):b.rows.map(r=>`<tr>${r.map(c=>Array.isArray(c)?`<td class="c-ar"><div class="cell">${sayBtn(c[0])}<div>${arw(c[0],c[1])}</div></div></td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+ const body=b.conj?conjRows(VB[b.conj],b.t,b.pat):b.rows.map(r=>`<tr>${r.map(c=>Array.isArray(c)?`<td class="c-ar"><div class="cell">${sayBtn(c[0])}<div>${arwH(csent(c[0]),c[1])}</div></div></td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
  return `<div class="scroll"><table class="${b.conj?'conj':''}"><thead><tr>${b.h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function lessonHtml(u){
@@ -238,7 +282,7 @@ function lessonHtml(u){
   if(b.h3)h+=`<h3>${b.h3}</h3>`;
   if(b.p)h+=`<p>${b.p}</p>`;
   if(b.h)h+=table(b);
-  if(b.ex)h+=`<h3>Exemples</h3><div class="ex">${b.ex.map(e=>`<div class="exi"><div>${arw(e[0],e[1])}</div>${sayBtn(e[0])}<div>${esc(e[2])}</div></div>`).join('')}</div>`;
+  if(b.ex)h+=`<h3>Exemples</h3><div class="ex">${b.ex.map(e=>`<div class="exi"><div>${arwH(csent(e[0],e[2]),e[1])}</div>${sayBtn(e[0])}<div>${esc(e[2])}</div></div>`).join('')}</div>`;
  }
  return h;
 }
@@ -255,9 +299,9 @@ function exRule(r){const ch=r[1].map(a=>({ar:a}));return{t:'rule',q:r[0],ch,a:r[
 const TNAME={p:'au passé',r:'au présent',f:'au futur',b:'sans كَـ (après بْغِيتْ, خَاصّْنِي…)'};
 function exConj(u){
  const v=VB[pick(u.verbs)],t=pick(u.tense||['r']);let k=rnd(8);if(t==='p'&&k===2)k=1;
- const F=forms(v,t),ans={ar:F[k][0],lat:F[k][1]},pool=[];
- F.forEach(f=>pool.push({ar:f[0],lat:f[1]}));
- ['p','r','f'].filter(x=>x!==t).forEach(x=>{const f=forms(v,x)[k];pool.push({ar:f[0],lat:f[1]})});
+ const F=forms(v,t),ans={ar:F[k][0],lat:F[k][1],ck:k,ct:t},pool=[];
+ F.forEach((f,j)=>pool.push({ar:f[0],lat:f[1],ck:j,ct:t}));
+ ['p','r','f'].filter(x=>x!==t).forEach(x=>{const f=forms(v,x)[k];pool.push({ar:f[0],lat:f[1],ck:k,ct:x})});
  const seen=new Set([ans.ar]),o=[];for(const p of shuf(pool).sort((x,y)=>dist(x.ar,ans.ar)-dist(y.ar,ans.ar)))if(!seen.has(p.ar)&&o.length<3){seen.add(p.ar);o.push(p)}
  const ch=shuf([ans,...o]);
  return{t:'conj',v,tense:t,k,ch,a:ch.indexOf(ans),item:ans};
@@ -375,11 +419,11 @@ function exErr(s){const m=mutate(s);if(!m)return null;return{t:'err',s,wa:m.wa,i
 function exWrite(it){if(!writable(it))return null;return{t:'write',q:`Écrivez en darija : « ${esc(it.fr)} »`,item:{ar:it.ar,lat:it.lat,fr:it.fr}}}
 function exWriteConj(u){
  const v=VB[pick(u.verbs)],t=pick(u.tense||['r']);let k=rnd(8);if(t==='p'&&k===2)k=1;const f=forms(v,t)[k];
- return{t:'write',q:`Écrivez « ${esc(v.fr)} » ${TNAME[t]}, avec <span class="ar" lang="ar">${P[k]}</span> (${PF[k]})`,item:{ar:f[0],lat:f[1],fr:`${PF[k]} · ${v.fr} ${TNAME[t]}`},drop:[P[k],PL[k]]};
+ return{t:'write',q:`Écrivez « ${esc(v.fr)} » ${TNAME[t]}, avec <span class="ar" lang="ar">${cpron(k)}</span> (${PF[k]})`,item:{ar:f[0],lat:f[1],fr:`${PF[k]} · ${v.fr} ${TNAME[t]}`},drop:[P[k],PL[k]],cf:{t,k,v}};
 }
 function exConjPairs(u){
  const v=VB[pick(u.verbs)],t=pick(u.tense||['r']),F=forms(v,t),seen=new Set(),items=[];
- for(const k of shuf([0,1,2,3,4,5,6,7])){if(items.length>=4)break;if(seen.has(F[k][0]))continue;seen.add(F[k][0]);items.push({ar:F[k][0],lat:'',frh:`<span class="ar" lang="ar">${P[k]}</span> ${PF[k]}`})}
+ for(const k of shuf([0,1,2,3,4,5,6,7])){if(items.length>=4)break;if(seen.has(F[k][0]))continue;seen.add(F[k][0]);items.push({ar:F[k][0],lat:'',html:cform(F[k][0],t,k,v),frh:`<span class="ar" lang="ar">${cpron(k)}</span> ${PF[k]}`})}
  return{t:'pairs',items,q:`« ${esc(v.fr)} » ${TNAME[t]} : reliez chaque forme à sa personne`,conj:true};
 }
 R.tf=(ex,b)=>{
@@ -403,7 +447,7 @@ R.write=(ex,b)=>{
  b.innerHTML=`<div class="qt">${ex.q}</div><input class="wr" id="wIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="En lettres latines ou en arabe" aria-label="Votre réponse"><div class="whint"><button class="linkb" id="wHint">Un indice</button><span id="wH" class="note"></span></div>`;
  const inp=$('wIn');setTimeout(()=>inp.focus({preventScroll:true}),60);
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!ses.answered)checkWrite(ex);else next()}};
- $('wHint').onclick=()=>{const n=ex.item.ar.split(' ').length,l=ex.item.lat;$('wH').innerHTML=`${n} mot${n>1?'s':''} · commence par « ${esc(l.slice(0,Math.min(3,Math.ceil(l.length/3))))}… » / <span class="ar" lang="ar">${esc(ex.item.ar.split(' ')[0].slice(0,3))}…</span>`;ex.hinted=true};
+ $('wHint').onclick=()=>{if(ex.cf){const ps=cparts(ex.item.ar,ex.cf.t,ex.cf.k,ex.cf.v),pre=ps.filter((p,i)=>p.c&&i<ps.findIndex(x=>!x.c)),suf=ps.slice(ps.findIndex(x=>!x.c)+1);$('wH').innerHTML=`Marque de la personne : <span class="ar" lang="ar" style="font-size:22px">${pre.length?joinParts(pre)+'ـ':''} … ${suf.length?'ـ'+joinParts(suf):''}</span>`;ex.hinted=true;return}const n=ex.item.ar.split(' ').length,l=ex.item.lat;$('wH').innerHTML=`${n} mot${n>1?'s':''} · commence par « ${esc(l.slice(0,Math.min(3,Math.ceil(l.length/3))))}… » / <span class="ar" lang="ar">${esc(ex.item.ar.split(' ')[0].slice(0,3))}…</span>`;ex.hinted=true};
 };
 const normLat=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,;:'"’«»\-]/g,' ').replace(/ch/g,'sh').replace(/ou/g,'u').replace(/w/g,'u').replace(/y/g,'i').replace(/q/g,'9').replace(/([a-z0-9])\1+/g,'$1').replace(/\s+/g,'');
 const skel=s=>s.replace(/[aeiou]/g,'');
@@ -483,7 +527,7 @@ function answer(ok,ex){
  setBar();
  const it=ex.item||{},f=$('sesFoot');f.className='ses-foot '+(ok?'ok':'ko');
  const pr=pick(PRAISE);
- f.innerHTML=`<div><div>${ok?`<div class="fbt">${esc(pr[1])} <span class="ar" lang="ar" style="font-size:22px">${pr[0]}</span></div>`:`<div class="fbt">La bonne réponse :</div>`}${ex.note?`<div class="note" style="color:inherit">${esc(ex.note)}</div>`:''}${(!ok||ex.note||['build','fill','listen','write','err'].includes(ex.t)||(ex.t==='tf'&&!ex.a))&&it.ar?`<div class="fbans">${arw(it.ar,it.lat)}${it.fr?`<div>${esc(it.fr)}</div>`:''}</div>`:''}</div><button class="btn" id="cont">Continuer</button></div>`;
+ f.innerHTML=`<div><div>${ok?`<div class="fbt">${esc(pr[1])} <span class="ar" lang="ar" style="font-size:22px">${pr[0]}</span></div>`:`<div class="fbt">La bonne réponse :</div>`}${ex.note?`<div class="note" style="color:inherit">${esc(ex.note)}</div>`:''}${(!ok||ex.note||['build','fill','listen','write','err'].includes(ex.t)||(ex.t==='tf'&&!ex.a))&&it.ar?`<div class="fbans">${arwH(ex.cf?cform(it.ar,ex.cf.t,ex.cf.k,ex.cf.v):ex.t==='conj'?cform(it.ar,ex.tense,ex.k,ex.v):csent(it.ar,it.fr),it.lat)}${it.fr?`<div>${esc(it.fr)}</div>`:''}</div>`:''}</div><button class="btn" id="cont">Continuer</button></div>`;
  $('cont').onclick=next;$('cont').focus({preventScroll:true});
  if(ses.meta.chrono){$('cont').remove();const s0=ses;setTimeout(()=>{if(ses===s0&&!s0.done)next()},ok?450:1400);return}
  if(it.ar&&canSay(it.ar)&&!ex.listen&&ex.t!=='listen'&&(ex.t==='build'||ex.t==='fill'||ex.dir==='fr2ar'||ex.t==='conj'))speak(it.ar);
@@ -521,11 +565,11 @@ function finish(){
 
 // ─── rendus des exercices ───
 R.read=(ex,b)=>{b.innerHTML=`<div class="read">${lessonHtml(ex.u)}</div>`};
-function choicesHtml(ex,mode){const lat=ses&&ses.meta.step&&ses.meta.step.k==='lecon';return `<div class="choices">${ex.ch.map((c,i)=>`<button class="choice" data-c="${i}">${mode==='fr'?esc(c.fr):arw(c.ar,lat?c.lat:'')}</button>`).join('')}</div>`}
+function choicesHtml(ex,mode){const lat=ses&&ses.meta.step&&ses.meta.step.k==='lecon';return `<div class="choices neutral">${ex.ch.map((c,i)=>`<button class="choice" data-c="${i}">${mode==='fr'?esc(c.fr):arwH(c.ck!==undefined?cform(c.ar,c.ct,c.ck,ex.v):csent(c.ar),lat?c.lat:'')}</button>`).join('')}</div>`}
 function bindChoices(ex,b){
  b.querySelectorAll('[data-c]').forEach(btn=>btn.onclick=()=>{
   if(ses.answered)return;const i=+btn.dataset.c,ok=i===ex.a;
-  b.querySelectorAll('[data-c]').forEach(x=>{x.disabled=true;if(+x.dataset.c===ex.a)x.classList.add('good')});
+  b.querySelectorAll('[data-c]').forEach(x=>{x.disabled=true;if(+x.dataset.c===ex.a)x.classList.add('good')});b.querySelectorAll('.neutral').forEach(x=>x.classList.remove('neutral'));
   if(!ok)btn.classList.add('wrong');answer(ok,ex);
  });
 }
@@ -538,7 +582,7 @@ R.pick=(ex,b)=>{
 };
 R.rule=(ex,b)=>{b.innerHTML=`<div class="qt">${esc(ex.q)}</div>${choicesHtml(ex,'ar')}`;bindChoices(ex,b)};
 R.conj=(ex,b)=>{
- b.innerHTML=`<div class="qt">Conjuguez « ${esc(ex.v.fr)} » <span class="ar" lang="ar" style="font-size:24px">(${esc(ex.v.p[3])})</span> ${TNAME[ex.tense]}</div><div class="prompt"><div>${arw(P[ex.k],PL[ex.k])}<div>${PF[ex.k]}</div></div></div>${choicesHtml(ex,'ar')}`;
+ b.innerHTML=`<div class="qt">Conjuguez « ${esc(ex.v.fr)} » <span class="ar" lang="ar" style="font-size:24px">(${esc(ex.v.p[3])})</span> ${TNAME[ex.tense]}</div><div class="prompt"><div>${arwH(cpron(ex.k),PL[ex.k])}<div>${PF[ex.k]}</div></div></div>${choicesHtml(ex,'ar')}`;
  bindChoices(ex,b);
 };
 R.fill=(ex,b)=>{
@@ -564,13 +608,13 @@ function checkBuild(ex){
 }
 R.pairs=(ex,b)=>{
  const L=shuf(ex.items),Rr=shuf(ex.items);let sel=null,left=ex.items.length,miss=0;
- b.innerHTML=`<div class="qt">${ex.q||'Reliez les paires'}</div><div class="pairs"><div class="col">${L.map(x=>`<button class="choice" data-l="${esc(x.ar)}">${arw(x.ar,x.lat)}</button>`).join('')}</div><div class="col">${Rr.map(x=>`<button class="choice" data-r="${esc(x.ar)}">${x.frh||esc(x.fr)}</button>`).join('')}</div></div>`;
+ b.innerHTML=`<div class="qt">${ex.q||'Reliez les paires'}</div><div class="pairs"><div class="col">${L.map(x=>`<button class="choice neutral" data-l="${esc(x.ar)}">${x.html?arwH(x.html,x.lat):arw(x.ar,x.lat)}</button>`).join('')}</div><div class="col">${Rr.map(x=>`<button class="choice" data-r="${esc(x.ar)}">${x.frh||esc(x.fr)}</button>`).join('')}</div></div>`;
  b.querySelectorAll('.choice').forEach(btn=>btn.onclick=()=>{
   if(btn.classList.contains('gone')||ses.answered)return;
   const side=btn.dataset.l!==undefined?'l':'r';
   if(!sel||sel.side===side){if(sel)sel.btn.classList.remove('sel');sel={side,btn,k:btn.dataset[side]};btn.classList.add('sel');if(side==='l'&&canSay(sel.k))speak(sel.k);return}
   const ok=sel.k===btn.dataset[side];
-  if(ok){[sel.btn,btn].forEach(x=>{x.classList.remove('sel');x.classList.add('good');setTimeout(()=>{x.classList.add('gone');x.disabled=true},250)});left--;tone('pop');
+  if(ok){[sel.btn,btn].forEach(x=>{x.classList.remove('sel');x.classList.add('good');x.classList.remove('neutral');setTimeout(()=>{x.classList.add('gone');x.disabled=true},900)});left--;tone('pop');
    if(left===0){const ok2=miss===0;setTimeout(()=>{if(!ok2){ses.answered=true;ses.mist+=0;ses.combo=0;const f=$('sesFoot');f.className='ses-foot ok';f.innerHTML=`<div><div class="fbt">Toutes les paires sont trouvées.</div><button class="btn" id="cont">Continuer</button></div>`;$('cont').onclick=next;$('cont').focus();setBar()}else answer(true,ex)},300)}}
   else{miss++;ses.mist++;ses.combo=0;tone('ko');[sel.btn,btn].forEach(x=>{x.classList.remove('sel');x.classList.add('shake','wrong');setTimeout(()=>x.classList.remove('shake','wrong'),450)});setBar()}
   sel=null;
