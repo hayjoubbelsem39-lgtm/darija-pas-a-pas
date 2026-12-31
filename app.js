@@ -538,7 +538,7 @@ R.write=(ex,b)=>{
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!ses.answered)checkWrite(ex);else next()}};
  $('wHint').onclick=()=>{if(ex.cf){const ps=cparts(ex.item.ar,ex.cf.t,ex.cf.k,ex.cf.v),pre=ps.filter((p,i)=>p.c&&i<ps.findIndex(x=>!x.c)),suf=ps.slice(ps.findIndex(x=>!x.c)+1);$('wH').innerHTML=`Marque de la personne : <span class="ar" lang="ar" style="font-size:22px">${pre.length?joinParts(pre)+'ـ':''} … ${suf.length?'ـ'+joinParts(suf):''}</span>`;ex.hinted=true;return}const n=ex.item.ar.split(' ').length,l=ex.item.lat;$('wH').innerHTML=`${n} mot${n>1?'s':''} · commence par « ${esc(l.slice(0,Math.min(3,Math.ceil(l.length/3))))}… » / <span class="ar" lang="ar">${esc(ex.item.ar.split(' ')[0].slice(0,3))}…</span>`;ex.hinted=true};
 };
-const normLat=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,;:'"’«»\-]/g,' ').replace(/ch/g,'sh').replace(/ou/g,'u').replace(/w/g,'u').replace(/y/g,'i').replace(/q/g,'9').replace(/([a-z0-9])\1+/g,'$1').replace(/\s+/g,'');
+const normLat=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,;:'"’«»\-]/g,' ').replace(/ch/g,'sh').replace(/ou/g,'u').replace(/w/g,'u').replace(/y/g,'i').replace(/dj/g,'j').replace(/5/g,'kh').replace(/7/g,'h').replace(/[32]/g,'').replace(/[9q]/g,'k').replace(/([a-z0-9])\1+/g,'$1').replace(/\s+/g,'');
 const skel=s=>s.replace(/[aeiou]/g,'');
 function checkWrite(ex){
  let v=$('wIn').value.trim();if(!v){toast('Écrivez votre réponse, ou touchez « Je ne sais pas ».');return}
