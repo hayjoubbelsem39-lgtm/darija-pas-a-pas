@@ -324,7 +324,7 @@ function distract(item,pool,n=3){
  return out;
 }
 function exPick(item,dir,pool){const ch=shuf([item,...distract(item,pool)]);return{t:'pick',dir,item,ch,a:ch.indexOf(item)}}
-function exRule(r){const ch=r[1].map(a=>({ar:a}));return{t:'rule',q:r[0],ch,a:r[2],item:ch[r[2]]}}
+function exRule(r){const all=r[1].map(a=>({ar:a})),it=all[r[2]],ch=shuf(all);return{t:'rule',q:r[0],ch,a:ch.indexOf(it),item:it}}
 const TNAME={p:'au passé',r:'au présent',f:'au futur',b:'sans كَـ (après بْغِيتْ, خَاصّْنِي…)'};
 function exConj(u){
  const v=VB[pick(u.verbs)],t=pick(u.tense||['r']);let k=rnd(8);if(t==='p'&&k===2)k=1;
@@ -347,7 +347,9 @@ function exBuild(s,pool){
  if(!extra.length&&Math.random()<.5){const o=shuf(pool.filter(p=>p!==s&&p.w));for(const p of o){const w=pick(p.w);if(!s.wa.includes(w[0])){extra=[w];break}}}
  return{t:'build',s,item:{ar:s.ar,lat:s.lat,fr:s.fr},tiles:shuf([...s.w,...extra])};
 }
-function order(q){const a=shuf(q.filter(x=>x.t!=='write')),w=shuf(q.filter(x=>x.t==='write'));w.forEach(x=>a.splice(Math.ceil(a.length/2)+rnd(Math.floor(a.length/2)+1),0,x));return a}
+function order(q){const a=shuf(q.filter(x=>x.t!=='write')),w=shuf(q.filter(x=>x.t==='write'));w.forEach(x=>a.splice(Math.ceil(a.length/2)+rnd(Math.floor(a.length/2)+1),0,x));
+ for(let i=1;i<a.length;i++)if(a[i].t===a[i-1].t){const j=a.findIndex((x,jj)=>jj>i&&x.t!==a[i].t&&(a[i].t!=='write'||x.t!=='write'));if(j>0)[a[i],a[j]]=[a[j],a[i]]}
+ return a}
 function buildSession(ui,k){
  const u=U[ui],Vv=vocabOf(u),Sx=sentsOf(u),prevV=U.slice(0,ui).flatMap(vocabOf),poolV=Vv.concat(prevV),pool=Sx.concat(allSents());
  const bld=Sx.filter(s=>s.w&&s.w.length>=2&&s.w.length<=7),q=[],add=x=>{if(x)q.push(x)},one=a=>a.length?pick(a):null;
@@ -359,7 +361,8 @@ function buildSession(ui,k){
  }
  if(k==='mots'){
   const it=shuf(Vv);
-  if(it.length>=4)q.push({t:'pairs',items:it.slice(0,5)});
+  if(it.length>=4)q.push(Math.random()<.5?{t:'pairs',items:it.slice(0,5)}:{t:'memory',items:shuf(it).slice(0,4)});
+  add(exReply(u));if(u.xu)add(exReply(u));
   it.slice(0,4).forEach((x,i)=>q.push(exPick(x,i%2?'ar2fr':'fr2ar',poolV)));
   it.slice(4,6).forEach(x=>add(exTF(x,poolV)));
   shuf(Vv.filter(writable)).slice(0,2).forEach(x=>add(exWrite(x)));
@@ -370,7 +373,9 @@ function buildSession(ui,k){
   shuf(Sx).slice(0,2).forEach(s=>add(exFill(s,pool)));
   add(exErr(one(Sx)));add(exPickS(one(Sx)));add(exTF(one(Sx),pool));
   if(u.verbs){q.push(exConj(u));add(exWriteConj(u))}
-  add(exWrite(one(Sx.filter(writable))||one(Vv.filter(writable))));
+  add(Math.random()<.5?exFillW(one(Sx.filter(s=>s.w))):exWrite(one(Sx.filter(writable))||one(Vv.filter(writable))));
+  if(Sx.length>=2)add(exPick(one(Sx),'ar2fr',pool));
+  add(exSwap(Sx.concat(U.slice(0,ui).flatMap(sentsOf))));
   shuf(Vv).slice(0,Math.max(0,10-q.length)).forEach(x=>q.push(exPick(x,'ar2fr',poolV)));
  }else{
   shuf(Vv).slice(0,2).forEach((x,i)=>q.push(exPick(x,i?'ar2fr':'fr2ar',poolV)));
@@ -378,6 +383,8 @@ function buildSession(ui,k){
   add(exFill(one(Sx),pool));add(exErr(one(Sx)));add(exPickS(one(Sx)));
   if(u.verbs){q.push(exConj(u));add(exWriteConj(u))}
   q.push(exRule(pick(u.q)));
+  const extra=[()=>Vv.length>=4?{t:'memory',items:shuf(Vv).slice(0,4)}:null,()=>exFillW(one(Sx.filter(s=>s.w))),()=>exSwap(Sx.concat(U.slice(0,ui).flatMap(sentsOf))),()=>u.verbs?exIntrus(ui):null,()=>exReply(u.xu?u:null),()=>Sx.length?exPick(one(Sx),'ar2fr',pool):null];
+  shuf(extra).slice(0,3).forEach(f=>add(f()));
   shuf(Vv.concat(Sx).filter(writable)).slice(0,2).forEach(x=>add(exWrite(x)));
   add(exTF(one(prevV.length?prevV:Vv),poolV));
   if(Vv.length>=4)q.push({t:'pairs',items:shuf(Vv).slice(0,4)});
@@ -394,7 +401,8 @@ function reviewSession(){
  due.slice(6).filter(writable).slice(0,2).forEach(x=>add(exWrite(x)));
  shuf(Sx.filter(s=>s.w&&s.w.length>=2&&s.w.length<=7)).slice(0,1).forEach(s=>q.push(exBuild(s,Sx)));
  add(exFill(one(Sx),Sx));add(exErr(one(Sx)));
- if(Vv.length>=4)q.push({t:'pairs',items:shuf(Vv).slice(0,5)});
+ if(Vv.length>=4)q.push(Math.random()<.5?{t:'pairs',items:shuf(Vv).slice(0,5)}:{t:'memory',items:shuf(Vv).slice(0,4)});
+ {const ui=U.indexOf(us[us.length-1]);const extra=[()=>exFillW(one(Sx.filter(s=>s.w))),()=>exSwap(Sx),()=>exIntrus(ui),()=>us.some(u=>u.xu)?exReply(pick(us.filter(u=>u.xu))):null,()=>Sx.length?exPick(one(Sx),'ar2fr',Sx.concat(allSents())):null];shuf(extra).slice(0,2).forEach(f=>add(f()))}
  const vu=us.filter(u=>u.verbs);if(vu.length){const u=pick(vu);q.push(Math.random()<.5?exConj(u):exConjPairs(u));add(exWriteConj(pick(vu)))}
  return addListen(order(q),Vv.concat(Sx),3);
 }
@@ -443,6 +451,58 @@ function exTF(it,pool){
  if(r<.7)return{t:'tf',show:it.ar,fr:it.fr,a:true,item:it};
  const o=distract(it,(pool||[]).filter(p=>!!p.wa===!!it.wa),1)[0];if(!o)return{t:'tf',show:it.ar,fr:it.fr,a:true,item:it};
  return{t:'tf',show:it.ar,fr:o.fr,a:false,item:it};
+}
+
+// ─── question ratée : on la repose plus tard, sous une autre forme ───
+function retryOf(ex){
+ const it=ex.item,V0=allVocab();
+ if(ex.t==='pick'&&it&&it.fr&&!it.wa){
+  const opts=['flip','tf'];if(writable(it))opts.push('write');const o=pick(opts);
+  if(o==='tf'){const t=exTF(it,V0);if(t)return{...t,retry:true}}
+  if(o==='write')return{...exWrite(it),retry:true};
+  return{...exPick(it,ex.dir==='fr2ar'?'ar2fr':'fr2ar',V0),retry:true};
+ }
+ const r={...ex,retry:true};
+ if(ex.ch&&ex.a!==undefined){const c=ex.ch[ex.a];for(let k=0;k<6;k++){r.ch=shuf(ex.ch);if(r.ch.indexOf(c)!==ex.a)break}r.a=r.ch.indexOf(c)}
+ if(ex.tiles)r.tiles=shuf(ex.tiles);
+ return r;
+}
+// ─── nouveaux jeux ───
+// mot manquant à écrire soi-même
+function exFillW(s){
+ if(!s||!s.w)return null;const idx=s.w.map((w,i)=>i).filter(i=>bareAr(strip(s.w[i][0])).length>=2&&s.w[i][1].replace(/[^a-z0-9]/gi,'').length>=2);if(!idx.length)return null;
+ const k=pick(idx),w=s.w[k],sent=s.wa.map((x,i)=>i===k?`<span class="blank">${'\u00a0'.repeat(6)}</span>`:esc(x)).join(' ');
+ return{t:'write',q:`Écrivez le mot qui manque<div class="fillsent" lang="ar">${sent}</div><p class="wfr">« ${esc(s.fr)} »</p>`,item:{ar:strip(w[0]),lat:w[1].replace(/[?!.,;:]/g,''),fr:s.fr}};
+}
+// changer la personne d'une phrase
+function exSwap(pool){
+ for(const s of shuf(pool.slice())){
+  if(!s||!s.wa)continue;const ws=s.wa.map(strip),pi=ws.findIndex(w=>P.includes(w));if(pi<0)continue;const k=P.indexOf(ws[pi]);
+  let vi=-1,c=null;ws.forEach((w,i)=>{if(vi>=0)return;const l=CX().get(w);const m=l&&l.find(x=>['p','r','f'].includes(x.t)&&(x.k===k||forms(x.v,x.t)[k][0]===w));if(m){vi=i;c=m}});
+  if(vi<0)continue;const F=forms(c.v,c.t);
+  const ks=shuf([0,1,2,3,4,5,6,7].filter(x=>x!==k&&F[x][0]!==F[k][0]));if(!ks.length)continue;const k2=ks[0];
+  const mk=(kp,kv)=>s.wa.map((w,i)=>i===pi?w.replace(ws[pi],P[kp]):i===vi?w.replace(ws[vi],F[kv][0]):w).join(' ');
+  const good=mk(k2,k2),seen=new Set([good]),ch=[{ar:good}];
+  for(const kv of shuf([k,...[0,1,2,3,4,5,6,7].filter(x=>x!==k2)])){if(ch.length>=4)break;const a=mk(k2,kv);if(!seen.has(a)){seen.add(a);ch.push({ar:a})}}
+  if(ch.length<3)continue;const sh=shuf(ch);
+  return{t:'swap',s,k,k2,ch:sh,a:sh.indexOf(ch[0]),item:{ar:good,fr:''}};
+ }
+ return null;
+}
+// l'intrus : trois verbes avec la même personne, un avec une autre
+function exIntrus(ui){
+ const vs=[...new Set(U.slice(0,ui+1).flatMap(u=>u.verbs||[]))].map(id=>VB[id]).filter(Boolean);if(vs.length<4)return null;
+ const t=pick(U[ui].tense||['r','p']),k=pick(t==='p'?[0,3,5,6,7]:[0,3,5,6,7]);
+ const sel=shuf(vs).slice(0,4),odd=sel[3],F=forms(odd,t),ko=pick([0,1,2,3,4,5,6,7].filter(x=>F[x][0]!==F[k][0]));
+ const ch=sel.slice(0,3).map(v=>({ar:forms(v,t)[k][0],ck:k,ct:t,cv:v}));const o={ar:F[ko][0],ck:ko,ct:t,cv:odd};ch.push(o);const sh=shuf(ch);
+ return{t:'intrus',k,tense:t,ch:sh,a:sh.indexOf(o),item:{ar:o.ar,fr:`${PF[ko]} · ${odd.fr} ${TNAME[t]}`},cfx:o};
+}
+// répondre à une phrase toute faite
+const REPLY=()=>{if(REPLY._)return REPLY._;const out=[];for(const t of EXPR)for(const x of t.items){const m=(x[3]||'').match(/(?:On répond|Réponse)\s*:\s*([^\(\.,«]+)/);if(m&&/[\u0600-\u06FF]/.test(m[1]))out.push({th:t.id,said:x[0],lat:x[1],ar:m[1].trim()})}return REPLY._=out};
+function exReply(u){
+ const R0=REPLY(),mine=u?R0.filter(r=>'x_'+r.th===u.id):R0;if(!mine.length)return null;const r=pick(mine);
+ const others=[...new Set(R0.map(x=>x.ar).filter(a=>a!==r.ar))],ch=shuf([{ar:r.ar},...shuf(others).slice(0,3).map(a=>({ar:a}))]);
+ return{t:'reply',r,ch,a:ch.findIndex(c=>c.ar===r.ar),item:{ar:r.ar,fr:''}};
 }
 function exErr(s){const m=mutate(s);if(!m)return null;return{t:'err',s,wa:m.wa,i:m.i,item:{ar:s.ar,lat:s.lat,fr:s.fr}}}
 function exWrite(it){if(!writable(it))return null;return{t:'write',q:`Écrivez en darija : « ${esc(it.fr)} »`,item:{ar:it.ar,lat:it.lat,fr:it.fr}}}
@@ -550,13 +610,12 @@ const PRAISE=[['مْزْيَانْ!','mzyan !'],['بْرَافُو!','bravo !'],
 function answer(ok,ex){
  if(ses.answered)return;ses.answered=true;
  if(ok){ses.combo++;ses.right++;st.bestCombo=Math.max(st.bestCombo,ses.combo);tone('ok');if(ses.combo===5||ses.combo===10||ses.combo===20)popMsg(`${ses.combo} d'affilée !`)}
- else{ses.mist++;ses.combo=0;tone('ko');if(!ex.retry&&ex.t!=='pairs'&&!ses.meta.chrono)ses.q.push({...ex,retry:true,ch:ex.ch?shuf(ex.ch):ex.ch,tiles:ex.tiles?shuf(ex.tiles):ex.tiles})}
- if(ex.ch&&ex.a!==undefined){const fix=ses.q[ses.q.length-1];if(!ok&&fix.retry&&fix.ch)fix.a=fix.ch.indexOf(ex.ch[ex.a])}
+ else{ses.mist++;ses.combo=0;tone('ko');if(!ex.retry&&!['pairs','memory'].includes(ex.t)&&!ses.meta.chrono){const r=retryOf(ex);if(r)ses.q.splice(Math.min(ses.q.length,ses.i+3+rnd(3)),0,r)}}
  if(ex.item&&ex.item.fr)rateCard(ex.item.ar,ok,!!ses.meta.review);
  setBar();
  const it=ex.item||{},f=$('sesFoot');f.className='ses-foot '+(ok?'ok':'ko');
  const pr=pick(PRAISE);
- f.innerHTML=`<div><div>${ok?`<div class="fbt">${esc(pr[1])} <span class="ar" lang="ar" style="font-size:22px">${pr[0]}</span></div>`:`<div class="fbt">La bonne réponse :</div>`}${ex.note?`<div class="note" style="color:inherit">${esc(ex.note)}</div>`:''}${(!ok||ex.note||['build','fill','listen','write','err'].includes(ex.t)||(ex.t==='tf'&&!ex.a))&&it.ar?`<div class="fbans">${arwH(ex.cf?cform(it.ar,ex.cf.t,ex.cf.k,ex.cf.v):ex.t==='conj'?cform(it.ar,ex.tense,ex.k,ex.v):csent(it.ar,it.fr),it.lat)}${it.fr?`<div>${esc(it.fr)}</div>`:''}</div>`:''}</div><button class="btn" id="cont">Continuer</button></div>`;
+ f.innerHTML=`<div><div>${ok?`<div class="fbt">${esc(pr[1])} <span class="ar" lang="ar" style="font-size:22px">${pr[0]}</span></div>`:`<div class="fbt">La bonne réponse :</div>`}${ex.note?`<div class="note" style="color:inherit">${esc(ex.note)}</div>`:''}${(!ok||ex.note||['build','fill','listen','write','err'].includes(ex.t)||(ex.t==='tf'&&!ex.a))&&it.ar?`<div class="fbans">${arwH(ex.cf?cform(it.ar,ex.cf.t,ex.cf.k,ex.cf.v):ex.t==='conj'?cform(it.ar,ex.tense,ex.k,ex.v):ex.cfx?cform(ex.cfx.ar,ex.cfx.ct,ex.cfx.ck,ex.cfx.cv):csent(it.ar,it.fr),it.lat)}${it.fr?`<div>${esc(it.fr)}</div>`:''}</div>`:''}</div><button class="btn" id="cont">Continuer</button></div>`;
  $('cont').onclick=next;$('cont').focus({preventScroll:true});
  if(ses.meta.chrono){$('cont').remove();const s0=ses;setTimeout(()=>{if(ses===s0&&!s0.done)next()},ok?450:1400);return}
  if(it.ar&&canSay(it.ar)&&!ex.listen&&ex.t!=='listen'&&(ex.t==='build'||ex.t==='fill'||ex.dir==='fr2ar'||ex.t==='conj'))speak(it.ar);
@@ -594,7 +653,7 @@ function finish(){
 
 // ─── rendus des exercices ───
 R.read=(ex,b)=>{b.innerHTML=`<div class="read">${lessonHtml(ex.u)}</div>`};
-function choicesHtml(ex,mode){const lat=ses&&ses.meta.step&&ses.meta.step.k==='lecon';return `<div class="choices neutral">${ex.ch.map((c,i)=>`<button class="choice" data-c="${i}">${mode==='fr'?esc(c.fr):arwH(c.ck!==undefined?cform(c.ar,c.ct,c.ck,ex.v):csent(c.ar),lat?c.lat:'')}</button>`).join('')}</div>`}
+function choicesHtml(ex,mode){const lat=ses&&ses.meta.step&&ses.meta.step.k==='lecon';return `<div class="choices neutral">${ex.ch.map((c,i)=>`<button class="choice" data-c="${i}">${mode==='fr'?esc(c.fr):arwH(c.ck!==undefined?cform(c.ar,c.ct,c.ck,c.cv||ex.v):csent(c.ar),lat?c.lat:'')}</button>`).join('')}</div>`}
 function bindChoices(ex,b){
  b.querySelectorAll('[data-c]').forEach(btn=>btn.onclick=()=>{
   if(ses.answered)return;const i=+btn.dataset.c,ok=i===ex.a;
@@ -635,6 +694,21 @@ function checkBuild(ex){
  if(!ex.placed.length){toast('Touchez des mots pour construire la phrase.');return}
  answer(ex.placed.map(j=>ex.tiles[j][0]).join(' ')===ex.s.wa.join(' '),ex);
 }
+
+R.swap=(ex,b)=>{b.innerHTML=`<div class="qt">Remplacez ${cpron(ex.k)} par ${cpron(ex.k2)} : quelle est la bonne phrase ?</div><div class="prompt"><div class="ar" lang="ar">${csent(ex.s.ar)}</div></div><p class="wfr">« ${esc(ex.s.fr)} »</p>${choicesHtml(ex,'ar')}`;bindChoices(ex,b)};
+R.intrus=(ex,b)=>{b.innerHTML=`<div class="qt">L'intrus : trois verbes sont conjugués avec ${cpron(ex.k)} ${TNAME[ex.tense]}. Lequel ne l'est pas ?</div>${choicesHtml(ex,'ar')}`;bindChoices(ex,b)};
+R.reply=(ex,b)=>{b.innerHTML=`<div class="qt">On vous dit :</div><div class="said"><div class="ar" lang="ar">${esc(ex.r.said)}</div><div class="lat">${esc(ex.r.lat)}</div></div><div class="qt">Que répondez-vous ?</div>${choicesHtml(ex,'ar')}`;bindChoices(ex,b)};
+R.memory=(ex,b)=>{
+ const cards=shuf(ex.items.flatMap((x,i)=>[{i,ar:x.ar},{i,fr:x.fr}]));let open=[],found=0,tries=0;
+ b.innerHTML=`<div class="qt">Jeu de mémoire</div><p class="wfr">Retournez deux cartes : un mot en darija et sa traduction.</p><div class="mem">${cards.map((c,j)=>`<button class="mc" data-m="${j}"><span class="mf">${c.ar?`<span class="ar" lang="ar">${esc(c.ar)}</span>`:esc(c.fr)}</span></button>`).join('')}</div>`;
+ b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{
+  if(ses.answered||x.classList.contains('up')||open.length>=2)return;
+  x.classList.add('up');open.push(x);
+  if(open.length<2)return;tries++;const [a,c]=open.map(o=>cards[+o.dataset.m]);
+  if(a.i===c.i){open.forEach(o=>o.classList.add('good'));open=[];found++;tone('pop');if(found===ex.items.length)setTimeout(()=>answer(true,ex),450)}
+  else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},1000);
+ });
+};
 R.pairs=(ex,b)=>{
  const L=shuf(ex.items),Rr=shuf(ex.items);let sel=null,left=ex.items.length,miss=0;
  b.innerHTML=`<div class="qt">${ex.q||'Reliez les paires'}</div><div class="pairs"><div class="col">${L.map(x=>`<button class="choice neutral" data-l="${esc(x.ar)}">${x.html?arwH(x.html,x.lat):arw(x.ar,x.lat)}</button>`).join('')}</div><div class="col">${Rr.map(x=>`<button class="choice" data-r="${esc(x.ar)}">${x.frh||esc(x.fr)}</button>`).join('')}</div></div>`;
