@@ -325,7 +325,9 @@ function distract(item,pool,n=3){
 }
 function exPick(item,dir,pool){const ch=shuf([item,...distract(item,pool)]);return{t:'pick',dir,item,ch,a:ch.indexOf(item)}}
 function exRule(r){const all=r[1].map(a=>({ar:a})),it=all[r[2]],ch=shuf(all);return{t:'rule',q:r[0],ch,a:ch.indexOf(it),item:it}}
-const TNAME={p:'au passé',r:'au présent',f:'au futur',b:'sans كَـ (après بْغِيتْ, خَاصّْنِي…)'};
+const TNAME={p:'au passé',r:'au présent',f:'au futur',b:'après « vouloir » (sans كَـ)'}
+const VEUX=['je veux','tu veux','tu veux','il veut','elle veut','nous voulons','vous voulez','ils veulent'];
+const bCtx=(k,v)=>{const g=forms(VB.bgha,'p')[k];return `<div class="fillsent" lang="ar">${cpron(k)} ${esc(g[0])} <span class="blank">${'\u00a0'.repeat(6)}</span></div><p class="wfr">« ${VEUX[k]} ${esc(v.fr)} »</p><p class="note" style="text-align:center">Après « vouloir », le verbe se met sans كَـ.</p>`};;
 function exConj(u){
  const v=VB[pick(u.verbs)],t=pick(u.tense||['r']);let k=rnd(8);if(t==='p'&&k===2)k=1;
  const F=forms(v,t),ans={ar:F[k][0],lat:F[k][1],ck:k,ct:t},pool=[];
@@ -510,7 +512,7 @@ function exErr(s){const m=mutate(s);if(!m)return null;return{t:'err',s,wa:m.wa,i
 function exWrite(it){if(!writable(it))return null;return{t:'write',q:`Écrivez en darija : « ${esc(it.fr)} »`,item:{ar:it.ar,lat:it.lat,fr:it.fr}}}
 function exWriteConj(u){
  const v=VB[pick(u.verbs)],t=pick(u.tense||['r']);let k=rnd(8);if(t==='p'&&k===2)k=1;const f=forms(v,t)[k];
- return{t:'write',q:`Écrivez « ${esc(v.fr)} » ${TNAME[t]}, avec <span class="ar" lang="ar">${cpron(k)}</span> (${PF[k]})`,item:{ar:f[0],lat:f[1],fr:`${PF[k]} · ${v.fr} ${TNAME[t]}`},drop:[P[k],PL[k]],cf:{t,k,v}};
+ return{t:'write',q:t==='b'?`Complétez avec le verbe « ${esc(v.fr)} » :${bCtx(k,v)}`:`Écrivez « ${esc(v.fr)} » ${TNAME[t]}, avec <span class="ar" lang="ar">${cpron(k)}</span> (${PF[k]})`,item:{ar:f[0],lat:f[1],fr:`${PF[k]} · ${v.fr} ${TNAME[t]}`},drop:[P[k],PL[k]],cf:{t,k,v}};
 }
 function exConjPairs(u){
  const v=VB[pick(u.verbs)],t=pick(u.tense||['r']),F=forms(v,t),seen=new Set(),items=[];
@@ -672,6 +674,7 @@ R.pick=(ex,b)=>{
 };
 R.rule=(ex,b)=>{b.innerHTML=`<div class="qt">${esc(ex.q)}</div>${choicesHtml(ex,'ar')}`;bindChoices(ex,b)};
 R.conj=(ex,b)=>{
+ if(ex.tense==='b'){b.innerHTML=`<div class="qt">Complétez avec le verbe « ${esc(ex.v.fr)} » :</div>${bCtx(ex.k,ex.v)}${choicesHtml(ex,'ar')}`;bindChoices(ex,b);return}
  b.innerHTML=`<div class="qt">Conjuguez « ${esc(ex.v.fr)} » <span class="ar" lang="ar" style="font-size:24px">(${esc(ex.v.p[3])})</span> ${TNAME[ex.tense]}</div><div class="prompt"><div>${arwH(cpron(ex.k),PL[ex.k])}<div>${PF[ex.k]}</div></div></div>${choicesHtml(ex,'ar')}`;
  bindChoices(ex,b);
 };
