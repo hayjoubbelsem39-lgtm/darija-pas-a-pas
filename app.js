@@ -418,8 +418,10 @@ function FX(){if(_fx)return _fx;_fx=new Map();for(const v of V)for(const t of ['
 function WB(){if(_wb)return _wb;const s=new Set();allSents().forEach(x=>x.wa.forEach(w=>{w=strip(w);if(bareAr(w).length>=2)s.add(w)}));allVocab().forEach(x=>{if(!x.ar.includes(' '))s.add(strip(x.ar))});return _wb=[...s]}
 function near(w,list,n){return list.filter(x=>x!==w).map(x=>[x,dist(x,w)+Math.random()*.2]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
 // mots qui ressemblent à w : autres formes du même verbe, autres pronoms, sinon mots qui s'écrivent presque pareil
+// « racine » grossière : sans petits mots collés (و ف ب ل ال) ni voyelles longues, pour repérer les variantes d'un même mot
+const rootAr=w=>{let b=bareAr(w).replace(/ /g,'');b=b.replace(/^[وفبل]?(ال|ل)/,'').replace(/^[وفب](?=..)/,'');return b.replace(/[اوي]/g,'').replace(/[ةه]$/,'')};
 function simWords(w,n){
- const out=[],seen=new Set([bareAr(w)]),push=x=>{const b=bareAr(x);if(b&&!seen.has(b)){seen.add(b);out.push(x)}};
+ const r0=rootAr(w),out=[],seen=new Set([bareAr(w)]),push=x=>{const b=bareAr(x);if(b&&!seen.has(b)&&rootAr(x)!==r0){seen.add(b);out.push(x)}};
  const f=FX().get(w);
  if(f){shuf(forms(f.v,f.t).map(x=>x[0])).forEach(push);['p','r','f'].filter(t=>t!==f.t).forEach(t=>push(forms(f.v,t)[f.k][0]))}
  else if(P.includes(w))shuf(P).forEach(push);
