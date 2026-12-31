@@ -2,7 +2,7 @@
 // [darija, transcription, sens, quand / comment l'utiliser]
 const EXPR=[
 {id:'fetes',t:'Fêtes et grandes occasions',c:'#b8452a',items:[
-['رَاسْ الْعَامْ','ras l3am',"le Nouvel An","Mot à mot « la tête de l'année ». On dit aussi رَاسْ السّْنَة (ras ssna)."],
+['رَاسْ الْعَامْ','ras l3am',"le réveillon, la fin d'année","La fête du 31 décembre, le passage à la nouvelle année. Mot à mot « la tête de l'année ». On dit aussi رَاسْ السّْنَة (ras ssna)."],
 ['عَامْ سْعِيدْ','3am s3id','bonne année',"Pour le Nouvel An. On répond : وْنْتَا بْخِيرْ (w nta bkhir), « et toi aussi »."],
 ['كُلّْ عَامْ وْنْتَا بْخِيرْ','kull 3am w nta bkhir',"bonne fête, bon anniversaire","Mot à mot « chaque année, que tu sois bien ». À une femme : وْنْتِي بْخِيرْ."],
 ['عِيدْ مْبَارَكْ سْعِيدْ','3id mbarek s3id','bonne fête (Aïd)',"Pour l'Aïd. On répond : عْلِينَا وْعْلِيكْ (3lina w 3lik), « pour nous et pour toi »."],
@@ -126,7 +126,7 @@ const EXPR=[
 // ─── chaque thème devient une unité du parcours (niveau 1), avec cours, exemples et questions ───
 const XU={
 fetes:{after:'quest',t:'Expressions : fêtes et occasions',intro:"Au Maroc, chaque occasion a sa phrase toute faite, <b>et sa réponse</b>. Les connaître, c'est faire très plaisir aux gens.",
- ex:[['مْبْرُوكْ عْلِيكْ الْخْدْمَة الْجْدِيدَة','mbruk 3lik lkhedma jdida','Félicitations pour ton nouveau travail.'],['رَاسْ الْعَامْ غَادِي نْمْشِي عَنْدْ خُويَا','ras l3am ghadi nmshi 3end khuya',"Pour le Nouvel An, je vais aller chez mon frère."],['عِيدْ مْبَارَكْ سْعِيدْ آ صَاحْبِي','3id mbarek s3id a sa7bi','Bonne fête, mon ami.']],
+ ex:[['مْبْرُوكْ عْلِيكْ الْخْدْمَة الْجْدِيدَة','mbruk 3lik lkhedma jdida','Félicitations pour ton nouveau travail.'],['رَاسْ الْعَامْ غَادِي نْمْشِي عَنْدْ خُويَا','ras l3am ghadi nmshi 3end khuya',"Pour le réveillon, je vais aller chez mon frère."],['عِيدْ مْبَارَكْ سْعِيدْ آ صَاحْبِي','3id mbarek s3id a sa7bi','Bonne fête, mon ami.']],
  q:[["Un ami vous dit « مْبْرُوكْ ». Vous répondez :",['اللّٰهْ يْبَارْكْ فِيكْ','بْلَا جْمِيلْ','عَامْ سْعِيدْ'],0],["Le 31 décembre, vous souhaitez :",['رَمْضَانْ مْبَارَكْ','عَامْ سْعِيدْ','الْبَرَكَة فْرَاسْكْ'],1]]},
 merci:{after:'table',t:'Expressions : remercier, demander poliment',intro:"Les Marocains remercient beaucoup avec <b>اللّٰهْ</b> : « que Dieu te garde, te donne la santé… ». C'est ce qui rend votre darija chaleureux.",
  ex:[['عَافَاكْ عْطِينِي الْمَا','3afak 3tini lma',"Donne-moi l'eau, s'il te plaît."],['اللّٰهْ يْعْطِيكْ الصّْحَّة آ خُويَا','llah y3tik sse77a a khuya','Merci, mon frère.'],['سْمْحْ لِيَّا، مَا فْهْمْتْشْ','sme7 liya, ma fhemtsh',"Pardon, je n'ai pas compris."]],
