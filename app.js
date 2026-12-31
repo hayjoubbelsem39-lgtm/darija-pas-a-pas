@@ -28,7 +28,7 @@ const MASCOT=(mood='happy')=>`<svg class="mascot" viewBox="0 0 120 140" aria-hid
 
 // ═════════ état ═════════
 const KEY='darija-v1';
-const DEF={steps:{},xp:0,xpDay:{},cards:{},mine:[],lat:true,time:{},goal:20,badges:{},sound:true,bestCombo:0,perfect:0,profUses:0,revDay:0,chrono:0};
+const DEF={steps:{},xp:0,xpDay:{},cards:{},mine:[],lat:true,time:{},goal:20,badges:{},sound:true,bestCombo:0,perfect:0,profUses:0,revDay:0,chrono:0,exprSeen:{}};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st={...DEF,...s}}catch(e){}
 if(st.done){for(const id in st.done)if(U.some(u=>u.id===id)&&!st.steps[id+':lecon'])st.steps[id+':lecon']=Math.min(3,Math.max(1,st.done[id]|0));delete st.done}
@@ -174,6 +174,7 @@ function renderPath(){
   <div class="curb"><button class="btn sun wide" data-go="${ci}">${Object.keys(st.steps).length?'Continuer':'Commencer'} : ${STEPS[f.k].t}</button>${st.steps[u.id+':lecon']?`<button class="linkb lt" data-read="${f.ui}">Revoir la leçon</button>`:''}</div>
   <div class="todaybar"><span>Aujourd'hui : ${mins(t)} / ${st.goal} min</span><div class="bar2"><i class="${mins(t)>=st.goal?'full':''}" style="width:${Math.min(100,mins(t)/st.goal*100)}%"></i></div></div></div>`;
  }else h+=`<div class="curu"><b>Parcours terminé, mabrouk !</b><p>Refaites les étapes pour gagner des étoiles, et révisez chaque jour.</p></div>`;
+ {const x=exprOfDay();if(x)h+=`<div class="xday"><small>Expression du jour</small>${exprCard(x,true)}<button class="linkb" data-act="expr">Toutes les expressions</button></div>`}
  $('path').innerHTML=h;
 }
 function renderLecons(){
@@ -191,6 +192,34 @@ function renderLecons(){
  $('lecons').innerHTML=h;
 }
 $('lecons').addEventListener('click',e=>{const r=e.target.closest('[data-read]');if(r){openRead(+r.dataset.read);return}if(e.target.closest('[data-locked]'))toast("Cette leçon s'ouvrira quand vous arriverez à son unité.")});
+// ═════════ expressions ═════════
+const exprItems=t=>t._i||(t._i=t.items.map(x=>({ar:x[0],lat:x[1],fr:x[2],note:x[3],xo:1})));
+const allExpr=()=>EXPR.flatMap(exprItems);
+function exprOfDay(){
+ const d=new Date(),md=(d.getMonth()+1)*100+d.getDate(),A=allExpr();
+ if(md===1231||md===101)return A.find(x=>x.lat==='ras l3am');
+ const n=Math.floor(Date.now()/864e5);return A[(n*37)%A.length];
+}
+function exprCard(x,big){return `<div class="xp ${big?'big':''}"><div class="xpa"><div>${arw(x.ar,x.lat)}</div>${sayBtn(x.ar)}</div><b>${esc(x.fr)}</b>${x.note?`<p>${esc(x.note)}</p>`:''}</div>`}
+function renderExpr(){
+ let h=`<h2>Expressions</h2><p class="note">Ce que les Marocains disent tous les jours. Lisez un thème, puis touchez « S'entraîner ». Les expressions travaillées reviennent ensuite dans vos révisions.</p>`;
+ EXPR.forEach((t,i)=>{
+  h+=`<details class="xth" style="--c:${t.c}"><summary><span class="xdot"></span><span><b>${esc(t.t)}</b><small>${t.items.length} expressions${st.exprSeen&&st.exprSeen[t.id]?' · travaillé ✓':''}</small></span><span class="chev">›</span></summary><div class="xlist">${exprItems(t).map(x=>exprCard(x)).join('')}</div><button class="btn wide" data-xtrain="${i}">S'entraîner sur ce thème</button></details>`;
+ });
+ $('expr').innerHTML=h;
+}
+const frW=f=>new Set(f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(w=>w.length>=4&&!['avec','pour','dans','plus','tout','quelqu'].includes(w)));
+function xPick(x,dir){const w=frW(x.fr),pool=allExpr().filter(y=>y!==x&&![...frW(y.fr)].some(z=>w.has(z)));return exPick(x,dir,pool)}
+function exprSession(t){
+ const it=shuf(exprItems(t).slice()),q=[],add=x=>{if(x)q.push(x)},pool=allExpr();
+ it.slice(0,6).forEach((x,i)=>q.push(xPick(x,i%2?'fr2ar':'ar2fr')));
+ q.push({t:'pairs',items:shuf(it.slice(6)).slice(0,5).length>=4?shuf(it.slice(6)).slice(0,5):it.slice(0,5)});
+ it.slice(6,8).forEach(x=>add(exTF(x,pool)));
+ it.filter(writable).slice(0,2).forEach(x=>add(exWrite(x)));
+ it.slice(8,10).forEach(x=>q.push(xPick(x,'fr2ar')));
+ return q;
+}
+$('expr').addEventListener('click',e=>{const b=e.target.closest('[data-xtrain]');if(!b)return;const t=EXPR[+b.dataset.xtrain];st.exprSeen=st.exprSeen||{};st.exprSeen[t.id]=today();save();startSession(exprSession(t),{review:true,expr:t})});
 function renderUnits(){
  if(!$('allUnits'))return;
  const ci=curIdx();
@@ -290,7 +319,7 @@ function lessonHtml(u){
 // ═════════ fabrique d'exercices ═════════
 function distract(item,pool,n=3){
  const sa=new Set([item.ar]),sf=new Set([item.fr]),out=[];
- const cand=pool.concat(item.wa?[]:allVocab()).filter(p=>p.ar!==item.ar&&p.fr!==item.fr).map(p=>[p,dist(p.ar,item.ar)+Math.random()*.25]).sort((x,y)=>x[1]-y[1]);
+ const cand=pool.concat(item.wa||item.xo?[]:allVocab()).filter(p=>p.ar!==item.ar&&p.fr!==item.fr).map(p=>[p,dist(p.ar,item.ar)+Math.random()*.25]).sort((x,y)=>x[1]-y[1]);
  for(const [p] of cand){if(out.length>=n)break;if(sa.has(p.ar)||sf.has(p.fr))continue;sa.add(p.ar);sf.add(p.fr);out.push(p)}
  return out;
 }
@@ -357,7 +386,7 @@ function buildSession(ui,k){
 }
 function reviewSession(){
  const us=learnedUnits();if(!us.length)return null;
- const Vv=us.flatMap(vocabOf),Sx=us.flatMap(sentsOf),t=today(),one=a=>a.length?pick(a):null;
+ const Vv=us.flatMap(vocabOf).concat(EXPR.filter(t=>st.exprSeen&&st.exprSeen[t.id]).flatMap(exprItems)),Sx=us.flatMap(sentsOf),t=today(),one=a=>a.length?pick(a):null;
  const due=shuf(Vv).sort((a,b)=>((st.cards[a.ar]?.due||0)>t)-((st.cards[b.ar]?.due||0)>t));
  const q=[],add=x=>{if(x)q.push(x)};
  due.slice(0,4).forEach((x,i)=>q.push(exPick(x,i%2?'ar2fr':'fr2ar',Vv)));
@@ -552,7 +581,7 @@ function finish(){
  const stars=ses.mist===0?3:ses.mist<=2?2:1;
  let xp=m.chrono?ses.right*2:m.review?5+ses.right:10+stars*5+(ses.mist===0?5:0);
  addXp(xp);if(ses.mist===0&&!m.chrono)st.perfect++;
- let title=m.daily?'Révision du jour terminée !':'Révision terminée !',rec=false;
+ let title=m.expr?`Expressions « ${m.expr.t} » : bien joué !`:m.daily?'Révision du jour terminée !':'Révision terminée !',rec=false;
  if(m.daily)st.revDay=today();
  if(m.chrono){rec=ses.right>(st.chrono||0);if(rec)st.chrono=ses.right;title=`${ses.right} bonne${ses.right>1?'s':''} réponse${ses.right>1?'s':''} en 60 secondes`}
  if(m.step){const key=m.u.id+':'+m.step.k;const was=st.steps[key]||0;st.steps[key]=Math.max(was,stars);title=m.step.k==='defi'?`Unité « ${m.u.t} » terminée !`:`Étape « ${m.step.t} » réussie !`}
@@ -770,11 +799,12 @@ function renderEcoute(){
 
 // ═════════ général ═════════
 function tab(t){
- if(!['suivi','lecons'].includes(t))t='path';ui.tab=t;
- ['path','lecons','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
+ if(!['suivi','lecons','expr'].includes(t))t='path';ui.tab=t;
+ ['path','lecons','expr','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
  document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===t?'page':'false'));
  if(t==='suivi'){renderSuivi();renderEcoute()}
  if(t==='lecons')renderLecons();
+ if(t==='expr')renderExpr();
  scrollTo(0,0);showSay();
 }
 document.querySelector('.bnav').onclick=e=>{const b=e.target.closest('[data-nav]');if(b)tab(b.dataset.nav)};
