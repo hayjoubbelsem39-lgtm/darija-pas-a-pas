@@ -771,7 +771,7 @@ function exListen(it,pool){
  const e=exPick(it,'fr2ar',pool);return{...e,t:'listen',m:'ar'};
 }
 function addListen(q,items,n=2){
- for(let i=0;i<(n>2?2:1);i++){const e=exEcoute();if(e)q.splice(2+rnd(Math.max(1,q.length-2)),0,e)}
+ for(let i=0;i<(n>2?3:2);i++){const e=exEcoute();if(e)q.splice(2+rnd(Math.max(1,q.length-2)),0,e)}
  const rec=shuf(items.filter(x=>AUD.keys.has(x.ar)||voixOf(x.ar))).slice(0,n);
  if(!rec.length)return q;
  const pool=items.concat(allVocab());
