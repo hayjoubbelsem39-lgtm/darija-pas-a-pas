@@ -31,6 +31,7 @@ const KEY='darija-v1';
 const DEF={steps:{},xp:0,xpDay:{},cards:{},mine:[],lat:true,time:{},goal:20,badges:{},sound:true,bestCombo:0,perfect:0,profUses:0,revDay:0,chrono:0,exprSeen:{}};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st={...DEF,...s}}catch(e){}
+if(!st.latV2){st.lat=false;st.latV2=1}
 if(st.done){for(const id in st.done)if(U.some(u=>u.id===id)&&!st.steps[id+':lecon'])st.steps[id+':lecon']=Math.min(3,Math.max(1,st.done[id]|0));delete st.done}
 let ui={tab:'path',verb:'kteb'};
 let docRef=null,saveT=null;
@@ -306,7 +307,7 @@ function table(b){
  return `<div class="scroll"><table class="${b.conj?'conj':''}"><thead><tr>${b.h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function lessonHtml(u){
- let h=`<p class="note">Unité ${U.indexOf(u)+1} · ${esc(SECTIONS[u.s].t)}</p><h2>${esc(u.t)}</h2><p class="intro">${u.intro}</p>`;
+ let h=`<p class="note">Unité ${U.indexOf(u)+1} · ${esc(SECTIONS[u.s].t)}</p><h2>${esc(u.t)}</h2><p class="intro">${u.intro}</p>${st.lat===false?'<p class="note lattip">Touchez un mot arabe pour voir sa prononciation en lettres latines.</p>':''}`;
  for(const b of u.b){
   if(b.tip)h+=`<div class="tip">${b.tip}</div>`;
   if(b.h3)h+=`<h3>${b.h3}</h3>`;
@@ -747,6 +748,11 @@ function renderSuivi(){
  $('optLat').checked=st.lat!==false;$('optSnd').checked=st.sound!==false;
 }
 $('goalChips').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){st.goal=+b.dataset.goal;save();renderSuivi();renderHead()}};
+document.addEventListener('click',e=>{
+ if(st.lat!==false||e.target.closest('button'))return;const a=e.target.closest('.ar');if(!a)return;
+ let l=a.nextElementSibling;if(!l||!l.classList.contains('lat'))l=a.parentElement&&a.parentElement.querySelector(':scope > .lat');
+ if(l)l.classList.toggle('show');
+});
 $('optLat').onchange=e=>{st.lat=e.target.checked;document.body.classList.toggle('nolat',!st.lat);save()};
 $('optSnd').onchange=e=>{st.sound=e.target.checked;save()};
 
@@ -933,7 +939,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
    const r=snap.data(),mx=(a,b)=>{const m={...(a||{})};for(const k in b)m[k]=Math.max(m[k]||0,b[k]);return m};
    const steps=mx(r.steps,st.steps);if(r.done)for(const id2 in r.done)if(!steps[id2+':lecon']&&U.some(x=>x.id===id2))steps[id2+':lecon']=1;
    st={...DEF,...st,steps,time:mx(r.time,st.time),xpDay:mx(r.xpDay,st.xpDay),xp:Math.max(r.xp||0,st.xp),cards:{...(r.cards||{}),...st.cards},badges:{...(r.badges||{}),...st.badges},
-    mine:r.mine&&r.mine.length>st.mine.length?[...r.mine]:st.mine,lat:r.lat!==false&&st.lat!==false,goal:st.goal!==20?st.goal:(r.goal||20),sound:st.sound,
+    mine:r.mine&&r.mine.length>st.mine.length?[...r.mine]:st.mine,lat:st.lat!==false,latV2:1,goal:st.goal!==20?st.goal:(r.goal||20),sound:st.sound,
     bestCombo:Math.max(r.bestCombo||0,st.bestCombo),perfect:Math.max(r.perfect||0,st.perfect),profUses:Math.max(r.profUses||0,st.profUses)};
    try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
    if(!ses)renderAll();

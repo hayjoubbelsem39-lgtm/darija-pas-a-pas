@@ -12,7 +12,10 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;font-size:26px;line-height:1.9}
 .lat{color:var(--mute);font-size:14px;font-style:italic}
-.nolat .lat{display:none}
+.nolat .lat:not(.show){display:none}
+.nolat .ses-foot .lat{display:block}
+.nolat .ar{cursor:pointer}
+.nolat button .ar{cursor:inherit}
 [hidden]{display:none!important}
 .note{font-size:14px;color:var(--mute)}
 h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
