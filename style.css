@@ -373,3 +373,5 @@ table.conj tr.pr0 td:first-child{border-color:var(--p0)}table.conj tr.pr1 td:fir
 .xth .chev{font-size:24px;color:var(--mute);transition:transform .2s}.xth[open] .chev{transform:rotate(90deg)}
 .xlist{padding:0 16px}
 .xth>.btn{margin:8px 16px 16px;width:calc(100% - 32px)}
+.bnav{grid-template-columns:repeat(3,1fr)}
+.xlist0{margin:6px 0 10px}

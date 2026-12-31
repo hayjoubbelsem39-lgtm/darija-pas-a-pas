@@ -122,3 +122,36 @@ const EXPR=[
 ['اللّْسَانْ مَا فِيهْ عْظَمْ','llsan ma fih 3dem',"parler, c'est facile","Mot à mot « la langue n'a pas d'os »."],
 ]},
 ];
+
+// ─── chaque thème devient une unité du parcours (niveau 1), avec cours, exemples et questions ───
+const XU={
+fetes:{after:'quest',t:'Expressions : fêtes et occasions',intro:"Au Maroc, chaque occasion a sa phrase toute faite, <b>et sa réponse</b>. Les connaître, c'est faire très plaisir aux gens.",
+ ex:[['مْبْرُوكْ عْلِيكْ الْخْدْمَة الْجْدِيدَة','mbruk 3lik lkhedma jdida','Félicitations pour ton nouveau travail.'],['رَاسْ الْعَامْ غَادِي نْمْشِي عَنْدْ خُويَا','ras l3am ghadi nmshi 3end khuya',"Pour le Nouvel An, je vais aller chez mon frère."],['عِيدْ مْبَارَكْ سْعِيدْ آ صَاحْبِي','3id mbarek s3id a sa7bi','Bonne fête, mon ami.']],
+ q:[["Un ami vous dit « مْبْرُوكْ ». Vous répondez :",['اللّٰهْ يْبَارْكْ فِيكْ','بْلَا جْمِيلْ','عَامْ سْعِيدْ'],0],["Le 31 décembre, vous souhaitez :",['رَمْضَانْ مْبَارَكْ','عَامْ سْعِيدْ','الْبَرَكَة فْرَاسْكْ'],1]]},
+merci:{after:'table',t:'Expressions : remercier, demander poliment',intro:"Les Marocains remercient beaucoup avec <b>اللّٰهْ</b> : « que Dieu te garde, te donne la santé… ». C'est ce qui rend votre darija chaleureux.",
+ ex:[['عَافَاكْ عْطِينِي الْمَا','3afak 3tini lma',"Donne-moi l'eau, s'il te plaît."],['اللّٰهْ يْعْطِيكْ الصّْحَّة آ خُويَا','llah y3tik sse77a a khuya','Merci, mon frère.'],['سْمْحْ لِيَّا، مَا فْهْمْتْشْ','sme7 liya, ma fhemtsh',"Pardon, je n'ai pas compris."]],
+ q:[["Un vendeur insiste dans la rue. Pour dire « non merci » poliment :",['اللّٰهْ يْسَهّْلْ','بْالصّْحَّة','مْبْرُوكْ'],0],["Vous remerciez le chauffeur de taxi :",['اللّٰهْ يْهْدِيكْ','اللّٰهْ يْعْطِيكْ الصّْحَّة','سِيرْ فْحَالْكْ'],1]]},
+temps:{after:'temps',t:'Expressions : le temps et les rendez-vous',intro:"Avec le temps, les Marocains sont souples : <b>دَابَا</b> (maintenant) peut vouloir dire « dans une heure » !",
+ ex:[['أَنَا جَايْ فْالطّْرِيقْ','ana jay f ttriq',"J'arrive, je suis en route."],['بْشْوِيَّة عْلِيكْ، بْالْعْقْلْ','bshwiya 3lik, bel3qel','Doucement, prends ton temps.'],['دْغْيَا، رَاهْ تْعَطّْلْنَا','dghya, rah t3ettelna',"Vite, on est en retard."]],
+ q:[["Pour dire « doucement » :",['دْغْيَا','بْشْوِيَّة','دَابَا'],1],["En quittant quelqu'un, vous dites :",['تْهْلَّا فْرَاسْكْ','عَنْدَاكْ','جَايْ فْالطّْرِيقْ'],0]]},
+reagir:{after:'modal',t:'Expressions : réagir dans une conversation',intro:"Les petits mots qui reviennent sans arrêt dans une conversation. Avec <b>صَافِي</b>, <b>وَاخَّا</b> et <b>يَالَّاهْ</b>, vous suivez déjà beaucoup mieux.",
+ ex:[['وَاشْ بْصَّحْ؟ مَا كْنْتْشْ عَارْفْ','wash bse77? ma kontsh 3aref',"C'est vrai ? Je ne savais pas."],['صَافِي، وَاخَّا، يَالَّاهْ','safi, wakha, yallah',"Bon, d'accord, allons-y."],['مَا عْلِيهْشْ، مَا يْكُونْ بَاسْ','ma 3lihsh, ma ykun bas',"Ce n'est pas grave, ça va aller."]],
+ q:[["Pour dire « d'accord » :",['وَاخَّا','حْشُومَة','وَاعْرْ'],0],["Un enfant fait une bêtise devant les invités. On lui dit :",['نَاضِي','حْشُومَة','صَافِي'],1]]},
+gens:{after:'objet',t:'Expressions : parler des gens',intro:"Pour décrire quelqu'un, le darija passe souvent par le corps : le <b>sang</b> (دَمّْ), la <b>tête</b> (رَاسْ), le <b>cœur</b> (قَلْبْ), la <b>main</b> (يْدّْ).",
+ ex:[['صَاحْبِي دَمُّو خْفِيفْ بْزَّافْ','sa7bi demmu khfif bzzaf','Mon ami est très drôle.'],['خُوكْ رَاسُو قَاصْحْ','khuk rasu qase7','Ton frère est têtu.'],['هَادَاكْ وْلْدْ النَّاسْ','hadak weld nnas',"Celui-là, c'est quelqu'un de bien."]],
+ q:[["Quelqu'un de très drôle :",['دَمُّو تْقِيلْ','دَمُّو خْفِيفْ','رَاسُو قَاصْحْ'],1],["Pour interpeller poliment un homme âgé :",['الْحَاجّْ','خْتِي','آلْمْعَلّْمْ'],0]]},
+souk:{after:'nombres',t:"Expressions : au souk, l'argent",intro:"Au souk, on <b>négocie</b> : c'est normal et même attendu. Voici les phrases pour le faire comme un local.",
+ ex:[['بْشْحَالْ هَادْ الصّْبَّاطْ؟','bsh7al had ssebbat?','Combien coûtent ces chaussures ?'],['غَالِي بْزَّافْ، نْقْصْ شْوِيَّة','ghali bzzaf, nqes shwiya','Trop cher, baisse un peu.'],['خَلِّيهَا عْلِيَّا، أَنَا نْخْلّْصْ','khalliha 3liya, ana nkhelles',"Laisse, c'est moi qui paie."]],
+ q:[["Vous voulez que le vendeur baisse le prix :",['نْقْصْ شْوِيَّة','غَالِي بْزَّافْ','بَاطَلْ'],0],["Vous voulez payer pour votre ami :",['مَا عَنْدِيشْ الصَّرْفْ','خَلِّيهَا عْلِيَّا','آخِرْ ثْمَنْ ؟'],1]]},
+humeur:{after:'sante',t:'Expressions : comment je me sens',intro:"Dire qu'on est fatigué, énervé, content ou vexé : des phrases toutes faites qu'on entend chaque jour.",
+ ex:[['الْيُومْ عْيِيتْ بْزَّافْ','lyum 3yit bzzaf',"Aujourd'hui, je suis très fatigué."],['هَادْ الرَّاجْلْ طْلْعْ لِيَّا فْرَاسِي','had rrajel tle3 liya f rasi',"Cet homme m'énerve."],['مْشِيتْ لْلْخْدْمَة بْالزّْزْ','mshit lkhedma bezzez',"Je suis allé au travail à contrecœur."]],
+ q:[["Quelqu'un vous énerve. Vous dites :",['طْلْعْ لِيَّا فْرَاسِي','كُلّْشِي مْزْيَانْ','فَرْحَانْ بْزَّافْ'],0],["Vous n'avez plus faim :",['عْيِيتْ','شْبْعْتْ','بْحَالْ بْحَالْ'],1]]},
+proverbes:{after:'expr',t:'Expressions : les proverbes',intro:"Les Marocains glissent souvent un <b>proverbe</b> dans la conversation. En connaître quelques-uns, c'est très apprécié.",
+ ex:[['مَا تْخَمّْمْشْ، اللِّي فَاتْ مَاتْ','ma tkhemmemsh, lli fat mat',"N'y pense plus, le passé c'est le passé."],['صْبْرْ، الصّْبْرْ مْفْتَاحْ الْفْرَجْ','sber, ssber meftah lferj','Patiente, la patience est la clé du soulagement.'],['مَا تْقْلْقْشْ، كُلّْ تَأْخِيرَة فِيهَا خِيرَة','ma tqleqsh, kull ta2khira fiha khira',"Ne t'inquiète pas, à quelque chose malheur est bon."]],
+ q:[["Pour dire « le passé, c'est le passé » :",['اللِّي فَاتْ مَاتْ','زِيدْ الْمَا زِيدْ الدّْقِيقْ','الْجَّارْ قْبْلْ الدَّارْ'],0],["Un projet a échoué, mais ce n'est peut-être pas plus mal :",['اللّْسَانْ مَا فِيهْ عْظَمْ','كُلّْ تَأْخِيرَة فِيهَا خِيرَة','مْنْ الْخِيمَة خْرْجْ مَايْلْ'],1]]},
+};
+for(const th of EXPR){const x=XU[th.id];if(!x)continue;const at=U.findIndex(u=>u.id===x.after);if(at<0)continue;
+ U.splice(at+1,0,{id:'x_'+th.id,s:U[at].s,t:x.t,intro:x.intro,xu:1,
+  b:[{h3:'Les expressions'},{xp:th.items.map(i=>({ar:i[0],lat:i[1],fr:i[2],note:i[3]}))},{ex:x.ex}],
+  v:th.items.map(i=>[i[0],i[1],i[2]]),q:x.q});}
+LEVELS.forEach((l,n)=>{const c=U.filter(u=>SECTIONS[u.s].n===n).length;if(c)l.units=c});

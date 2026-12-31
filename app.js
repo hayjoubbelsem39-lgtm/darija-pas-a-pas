@@ -174,7 +174,6 @@ function renderPath(){
   <div class="curb"><button class="btn sun wide" data-go="${ci}">${Object.keys(st.steps).length?'Continuer':'Commencer'} : ${STEPS[f.k].t}</button>${st.steps[u.id+':lecon']?`<button class="linkb lt" data-read="${f.ui}">Revoir la leçon</button>`:''}</div>
   <div class="todaybar"><span>Aujourd'hui : ${mins(t)} / ${st.goal} min</span><div class="bar2"><i class="${mins(t)>=st.goal?'full':''}" style="width:${Math.min(100,mins(t)/st.goal*100)}%"></i></div></div></div>`;
  }else h+=`<div class="curu"><b>Parcours terminé, mabrouk !</b><p>Refaites les étapes pour gagner des étoiles, et révisez chaque jour.</p></div>`;
- {const x=exprOfDay();if(x)h+=`<div class="xday"><small>Expression du jour</small>${exprCard(x,true)}<button class="linkb" data-act="expr">Toutes les expressions</button></div>`}
  $('path').innerHTML=h;
 }
 function renderLecons(){
@@ -219,7 +218,7 @@ function exprSession(t){
  it.slice(8,10).forEach(x=>q.push(xPick(x,'fr2ar')));
  return q;
 }
-$('expr').addEventListener('click',e=>{const b=e.target.closest('[data-xtrain]');if(!b)return;const t=EXPR[+b.dataset.xtrain];st.exprSeen=st.exprSeen||{};st.exprSeen[t.id]=today();save();startSession(exprSession(t),{review:true,expr:t})});
+if($('expr'))$('expr').addEventListener('click',e=>{const b=e.target.closest('[data-xtrain]');if(!b)return;const t=EXPR[+b.dataset.xtrain];st.exprSeen=st.exprSeen||{};st.exprSeen[t.id]=today();save();startSession(exprSession(t),{review:true,expr:t})});
 function renderUnits(){
  if(!$('allUnits'))return;
  const ci=curIdx();
@@ -311,6 +310,7 @@ function lessonHtml(u){
   if(b.h3)h+=`<h3>${b.h3}</h3>`;
   if(b.p)h+=`<p>${b.p}</p>`;
   if(b.h)h+=table(b);
+  if(b.xp)h+=`<div class="xlist0">${b.xp.map(x=>exprCard(x)).join('')}</div>`;
   if(b.ex)h+=`<h3>Exemples</h3><div class="ex">${b.ex.map(e=>`<div class="exi"><div>${arwH(csent(e[0],e[2]),e[1])}</div>${sayBtn(e[0])}<div>${esc(e[2])}</div></div>`).join('')}</div>`;
  }
  return h;
@@ -319,7 +319,7 @@ function lessonHtml(u){
 // ═════════ fabrique d'exercices ═════════
 function distract(item,pool,n=3){
  const sa=new Set([item.ar]),sf=new Set([item.fr]),out=[];
- const cand=pool.concat(item.wa||item.xo?[]:allVocab()).filter(p=>p.ar!==item.ar&&p.fr!==item.fr).map(p=>[p,dist(p.ar,item.ar)+Math.random()*.25]).sort((x,y)=>x[1]-y[1]);
+ const fw=frW(item.fr||''),cand=pool.concat(item.wa||item.xo?[]:allVocab()).filter(p=>p.ar!==item.ar&&p.fr!==item.fr&&(item.wa||![...frW(p.fr||'')].some(z=>fw.has(z)))).map(p=>[p,dist(p.ar,item.ar)+Math.random()*.25]).sort((x,y)=>x[1]-y[1]);
  for(const [p] of cand){if(out.length>=n)break;if(sa.has(p.ar)||sf.has(p.fr))continue;sa.add(p.ar);sf.add(p.fr);out.push(p)}
  return out;
 }
@@ -799,12 +799,11 @@ function renderEcoute(){
 
 // ═════════ général ═════════
 function tab(t){
- if(!['suivi','lecons','expr'].includes(t))t='path';ui.tab=t;
- ['path','lecons','expr','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
+ if(!['suivi','lecons'].includes(t))t='path';ui.tab=t;
+ ['path','lecons','suivi'].forEach(x=>$('v-'+x).hidden=x!==t);
  document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===t?'page':'false'));
  if(t==='suivi'){renderSuivi();renderEcoute()}
  if(t==='lecons')renderLecons();
- if(t==='expr')renderExpr();
  scrollTo(0,0);showSay();
 }
 document.querySelector('.bnav').onclick=e=>{const b=e.target.closest('[data-nav]');if(b)tab(b.dataset.nav)};
