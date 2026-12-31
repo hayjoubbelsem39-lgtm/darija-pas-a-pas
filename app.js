@@ -50,18 +50,20 @@ const audDel=k=>idbReq('readwrite',o=>o.delete(k));
 let curAudio=null;
 async function playKey(k,rate=1){
  let b;try{b=await audGet(k)}catch(e){}
- if(!b){if(tts)speak(k,true);return}
- if(curAudio){curAudio.pause();URL.revokeObjectURL(curAudio.src)}
- const a=new Audio(URL.createObjectURL(b));a.playbackRate=rate;a.preservesPitch=true;curAudio=a;try{await a.play()}catch(e){}
+ const vf=!b&&voixOf(k);
+ if(!b&&!vf){if(tts)speak(k,true);return}
+ if(curAudio){curAudio.pause();if(curAudio.src.startsWith('blob:'))URL.revokeObjectURL(curAudio.src)}
+ const a=new Audio(b?URL.createObjectURL(b):'a/'+vf);a.playbackRate=rate;a.preservesPitch=true;curAudio=a;try{await a.play()}catch(e){}
 }
-const canSay=ar=>!!tts||AUD.keys.has(ar);
+const voixOf=k=>typeof VOIX!=='undefined'&&VOIX[bareAr(k)];
+const canSay=ar=>!!tts||AUD.keys.has(ar)||!!voixOf(ar);
 
 // ═════════ voix et sons ═════════
 let tts=null;
 const sayBtn=ar=>`<button class="say" data-say="${esc(ar)}" aria-label="Écouter" ${canSay(ar)?'':'hidden'}>${IC.spk}</button>`;
 const arw=(a,l,tag='div')=>`<${tag} class="ar" lang="ar">${esc(a)}</${tag}>${l?`<div class="lat">${esc(l)}</div>`:''}`;
 function speak(t,noRec){
- if(!noRec&&AUD.keys.has(t)){playKey(t);return}
+ if((!noRec&&AUD.keys.has(t))||voixOf(t)){playKey(t);return}
  if(!tts)return;
  if(tts.speak){tts.speak(t,{language:'ar'}).catch(()=>{});return}
  try{const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/^ar-MA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:'ar';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
@@ -538,7 +540,7 @@ R.err=(ex,b)=>{
 R.write=(ex,b)=>{
  ex.note='';
  b.innerHTML=`<div class="qt">${ex.q}</div><input class="wr" id="wIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="En lettres latines ou en arabe" aria-label="Votre réponse"><div class="whint"><button class="linkb" id="wHint">Un indice</button><span id="wH" class="note"></span></div>`;
- const inp=$('wIn');setTimeout(()=>inp.focus({preventScroll:true}),60);
+ const inp=$('wIn');setTimeout(()=>inp.focus({preventScroll:true}),60);if(ex.auto)playKey(ex.auto);
  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!ses.answered)checkWrite(ex);else next()}};
  $('wHint').onclick=()=>{if(ex.cf){const ps=cparts(ex.item.ar,ex.cf.t,ex.cf.k,ex.cf.v),pre=ps.filter((p,i)=>p.c&&i<ps.findIndex(x=>!x.c)),suf=ps.slice(ps.findIndex(x=>!x.c)+1);$('wH').innerHTML=`Marque de la personne : <span class="ar" lang="ar" style="font-size:22px">${pre.length?joinParts(pre)+'ـ':''} … ${suf.length?'ـ'+joinParts(suf):''}</span>`;ex.hinted=true;return}const n=ex.item.ar.split(' ').length,l=ex.item.lat;$('wH').innerHTML=`${n} mot${n>1?'s':''} · commence par « ${esc(l.slice(0,Math.min(3,Math.ceil(l.length/3))))}… » / <span class="ar" lang="ar">${esc(ex.item.ar.split(' ')[0].slice(0,3))}…</span>`;ex.hinted=true};
 };
@@ -551,6 +553,7 @@ function checkWrite(ex){
  const g=isAr?bareAr(v).replace(/ /g,''):normLat(v),a=isAr?bareAr(ex.item.ar).replace(/ /g,''):normLat(ex.item.lat);
  const d=lev(g,a),tol=a.length<=4?0:a.length<=9?1:2;
  let ok=d===0;
+ if(!ok&&ex.loose&&!isAr){const d2=Math.min(d,ex.alt?lev(g,normLat(ex.alt)):99);if(d2<=Math.max(2,Math.ceil(a.length*.25))){ok=true;ex.note=d2?'Accepté : quelques lettres diffèrent, regardez la bonne orthographe.':''}}
  if(!ok&&d<=tol){ok=true;ex.note='Presque parfait : attention à l\'orthographe.'}
  else if(!ok&&!isAr&&skel(g)===skel(a)&&d<=Math.ceil(a.length*.5)){ok=true;ex.note='Accepté : seules les voyelles changent.'}
  $('wIn').disabled=true;$('wIn').classList.add(ok?'good':'wrong');answer(ok,ex);
@@ -768,16 +771,33 @@ function exListen(it,pool){
  const e=exPick(it,'fr2ar',pool);return{...e,t:'listen',m:'ar'};
 }
 function addListen(q,items,n=2){
- const rec=shuf(items.filter(x=>AUD.keys.has(x.ar))).slice(0,n);
+ for(let i=0;i<(n>2?2:1);i++){const e=exEcoute();if(e)q.splice(2+rnd(Math.max(1,q.length-2)),0,e)}
+ const rec=shuf(items.filter(x=>AUD.keys.has(x.ar)||voixOf(x.ar))).slice(0,n);
  if(!rec.length)return q;
  const pool=items.concat(allVocab());
  for(const it of rec){const e=exListen(it,pool);q.splice(1+rnd(q.length),0,e)}
  return q;
 }
+// ─── écoute de vraies phrases (voix marocaines) ───
+function ecItem(e){const wa=e[0].split(' '),wl=e[1].split(' ');return{ar:e[0],lat:e[1],fr:e[2],alt:e[3],wa,w:wa.length===wl.length?wa.map((a,i)=>[a,wl[i]]):null}}
+function exEcoute(){
+ if(typeof ECOUTE==='undefined'||!ECOUTE.length)return null;
+ st.ecSeen=st.ecSeen||{};const c=x=>st.ecSeen[x[0]]||0;
+ const pool=shuf(ECOUTE).sort((a,b)=>c(a)-c(b)),it=ecItem(pool[0]);st.ecSeen[it.ar]=c(pool[0])+1;
+ const r=Math.random(),item={ar:it.ar,lat:it.lat,fr:it.fr};
+ if(r<.3&&it.w&&it.w.length>=2&&it.w.length<=6){
+  const o=ecItem(pick(ECOUTE.filter(x=>x[0]!==it.ar)));const ex=o.w?o.w.filter(w=>!it.wa.includes(w[0])).slice(0,1):[];
+  return{t:'build',listen:true,real:1,s:{ar:it.ar,lat:it.lat,fr:it.fr,wa:it.wa,w:it.w},item,tiles:shuf([...it.w,...ex])};
+ }
+ if(r<.6)return{t:'write',real:1,loose:1,q:`Écoutez et écrivez ce que vous entendez :${playBox(it.ar)}`,auto:it.ar,item,alt:it.alt};
+ const frW0=frW(it.fr),others=shuf(ECOUTE.filter(x=>x[0]!==it.ar&&![...frW(x[2])].some(w=>frW0.has(w)))).slice(0,3).map(x=>({ar:x[0],lat:x[1],fr:x[2]}));
+ const ch=shuf([item,...others]);return{t:'listen',m:'fr',real:1,ch,a:ch.indexOf(item),item};
+}
 function listenSession(){
- const m=itemByAr(),items=[...AUD.keys].map(k=>m.get(k)).filter(Boolean);
- if(items.length<4)return null;
- return shuf(items).slice(0,10).map(it=>exListen(it,items.concat(allVocab())));
+ const items=[...itemByAr().values()].filter(it=>AUD.keys.has(it.ar)||voixOf(it.ar));
+ const q=shuf(items).slice(0,4).map(it=>exListen(it,items.concat(allVocab())));
+ for(let i=0;i<6;i++){const e=exEcoute();if(e)q.push(e)}
+ return order(q);
 }
 const playBox=k=>`<div class="listen"><button class="play" data-play="${esc(k)}" aria-label="Écouter">${IC.spk}</button><button class="slow" data-play="${esc(k)}" data-rate=".7" aria-label="Écouter lentement">Lentement</button></div>`;
 R.listen=(ex,b)=>{
@@ -870,8 +890,9 @@ async function importAud(file){
 }
 function renderEcoute(){
  const n=AUD.keys.size;
- $('ecoute').innerHTML=`<h2>Écoute</h2><p class="note">${n?`${n} mot${n>1?'s':''} et phrase${n>1?'s':''} enregistré${n>1?'s':''} avec une vraie voix. Les exercices d'écoute apparaissent aussi dans le parcours, pour ce qui est enregistré.`:"Faites enregistrer les mots et les phrases par quelqu'un qui parle darija : vous pourrez ensuite vous entraîner à les comprendre à l'oreille, en répondant par écrit."}</p>
- <div class="row"><button class="btn" id="lisGo" ${n>=4?'':'disabled'}>S'entraîner à l'écoute</button><button class="btn alt" id="stuOpen">Ouvrir le studio</button></div>${n&&n<4?'<p class="note">Encore quelques enregistrements (4 minimum) pour lancer l\'entraînement.</p>':''}`;
+ const nv=typeof VOIX!=='undefined'?Object.keys(VOIX).length:0;
+ $('ecoute').innerHTML=`<h2>Écoute</h2><p class="note">${nv} mots et phrases enregistrés par de vrais Marocains, dont ${typeof ECOUTE!=='undefined'?ECOUTE.length:0} phrases de la vie de tous les jours. Ils apparaissent aussi dans vos leçons et vos révisions.${n?` Plus ${n} enregistrement${n>1?'s':''} à vous.`:''}</p>
+ <div class="row"><button class="btn" id="lisGo">S'entraîner à l'écoute</button><button class="btn alt" id="stuOpen">Ouvrir le studio</button></div>`;
  $('stuOpen').onclick=openStudio;
  $('lisGo').onclick=()=>{const q=listenSession();if(q)startSession(q,{review:true})};
 }
