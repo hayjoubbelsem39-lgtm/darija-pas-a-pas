@@ -547,16 +547,32 @@ R.write=(ex,b)=>{
 };
 const normLat=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,;:'"’«»\-]/g,' ').replace(/ch/g,'sh').replace(/ou/g,'u').replace(/w/g,'u').replace(/y/g,'i').replace(/dj/g,'j').replace(/5/g,'kh').replace(/7/g,'h').replace(/[32]/g,'').replace(/[9q]/g,'k').replace(/([a-z0-9])\1+/g,'$1').replace(/\s+/g,'');
 const skel=s=>s.replace(/[aeiou]/g,'');
+// autres façons correctes de dire la même chose (même sens en français)
+const SYN={'merci':[['شُكْرًا','shukran'],['شُكْرًا بْزَّافْ','shukran bzzaf'],['بَارَكْ اللّٰهُ فِيكْ','barak llahu fik'],['اللهْ يْبَارْكْ فِيكْ','llah ybarek fik'],['اللهْ يْعْطِيكْ الصّْحَّة','llah y3tik sse77a']],"s'il te plait":[['عَافَاكْ','3afak'],['عْفَاكْ','3fak'],['اللهْ يْخَلِّيكْ','llah ykhellik']],'au revoir':[['بْسْلَامَة','bslama'],['مْعَ السّْلَامَة','m3a ssalama']],"d'accord":[['وَاخَّا','wakha'],['صَافِي','safi']]};
+const frKey=f=>String(f||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)/g,'').replace(/[!?.…,«»]/g,'').replace(/\s+/g,' ').trim();
+let SYNIDX=null;
+function synOf(it){
+ if(!SYNIDX){SYNIDX=new Map();const add=(k,x)=>{if(!x.lat)return;if(!SYNIDX.has(k))SYNIDX.set(k,[]);SYNIDX.get(k).push({ar:x.ar,lat:x.lat})};
+  allVocab().concat(EXPR.flatMap(exprItems)).forEach(x=>add(frKey(x.fr),x));for(const k in SYN)SYN[k].forEach(([ar,lat])=>add(frKey(k),{ar,lat}))}
+ return (SYNIDX.get(frKey(it.fr))||[]).filter(x=>x.ar!==it.ar);
+}
 function checkWrite(ex){
  let v=$('wIn').value.trim();if(!v){toast('Écrivez votre réponse, ou touchez « Je ne sais pas ».');return}
  const isAr=/[\u0600-\u06FF]/.test(v);
  if(ex.drop){const d=isAr?ex.drop[0]:ex.drop[1];if(isAr?bareAr(v).startsWith(bareAr(d)+' '):v.toLowerCase().startsWith(d+' '))v=v.slice(v.indexOf(' ')+1)}
- const g=isAr?bareAr(v).replace(/ /g,''):normLat(v),a=isAr?bareAr(ex.item.ar).replace(/ /g,''):normLat(ex.item.lat);
- const d=lev(g,a),tol=a.length<=4?0:a.length<=9?1:2;
- let ok=d===0;
- if(!ok&&ex.loose&&!isAr){const d2=Math.min(d,ex.alt?lev(g,normLat(ex.alt)):99);if(d2<=Math.max(2,Math.ceil(a.length*.25))){ok=true;ex.note=d2?'Accepté : quelques lettres diffèrent, regardez la bonne orthographe.':''}}
- if(!ok&&d<=tol){ok=true;ex.note='Presque parfait : attention à l\'orthographe.'}
- else if(!ok&&!isAr&&skel(g)===skel(a)&&d<=Math.ceil(a.length*.5)){ok=true;ex.note='Accepté : seules les voyelles changent.'}
+ const g=isAr?bareAr(v).replace(/ /g,''):normLat(v);
+ const test=it=>{
+  const a=isAr?bareAr(it.ar).replace(/ /g,''):normLat(it.lat),d=lev(g,a),tol=a.length<=4?0:a.length<=9?1:2;
+  if(d===0)return{ok:true,note:''};
+  if(ex.loose&&!isAr){const d2=Math.min(d,ex.alt?lev(g,normLat(ex.alt)):99);if(d2<=Math.max(2,Math.ceil(a.length*.25)))return{ok:true,note:d2?'Accepté : quelques lettres diffèrent, regardez la bonne orthographe.':''}}
+  if(d<=tol)return{ok:true,note:'Presque parfait : attention à l\'orthographe.'};
+  if(!isAr&&skel(g)===skel(a)&&d<=Math.ceil(a.length*.5))return{ok:true,note:'Accepté : seules les voyelles changent.'};
+  return{ok:false};
+ };
+ let r=test(ex.item),ok=r.ok;ex.note=r.note||'';
+ if(!ok&&!ex.cf&&!ex.loose){
+  for(const it of synOf(ex.item)){const r2=test(it);if(r2.ok){ok=true;ex.note=`Bonne réponse ! On peut aussi dire : ${ex.item.ar} (${ex.item.lat}).`;ex.item={...ex.item,ar:it.ar,lat:it.lat};break}}
+ }
  $('wIn').disabled=true;$('wIn').classList.add(ok?'good':'wrong');answer(ok,ex);
 }
 // ─── défi chrono ───
